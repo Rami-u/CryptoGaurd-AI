@@ -2,6 +2,7 @@
 Return text spans and generic messages so reports never contain secret values.
 """
 import re
+from collections import deque
 from dataclasses import dataclass
 from datetime import date
 
@@ -16,6 +17,8 @@ _LEVELS = {"low": 0, "medium": 1, "high": 2}
 # The card rule accepts payment card lengths before calculating Luhn.
 _CARD_MIN_DIGITS = 13
 _CARD_MAX_DIGITS = 19
+_DIGIT_GROUP = re.compile(r"[0-9]+")
+_CARD_RUN = re.compile(r"[0-9]+(?:[ -]+[0-9]+)*")
 # A low-confidence model result should not affect the risk decision.
 ML_CONFIDENCE_THRESHOLD = 0.6
 
@@ -38,8 +41,7 @@ class RiskReport:
     reasons: list[str]
 
 
-def _valid_card(candidate: str) -> bool:
-    digits = candidate.replace(" ", "").replace("-", "")
+def _valid_card(digits: str) -> bool:
     if not _CARD_MIN_DIGITS <= len(digits) <= _CARD_MAX_DIGITS:
         return False
     total = 0
@@ -51,6 +53,32 @@ def _valid_card(candidate: str) -> bool:
                 digit -= 9
         total += digit
     return total % 10 == 0
+
+
+def _longest_card_span(run: re.Match[str]) -> tuple[int, int] | None:
+    recent = deque()
+    digit_count = 0
+    longest = 0
+    span = None
+    for group in _DIGIT_GROUP.finditer(run.string, run.start(), run.end()):
+        digits = group.group()
+        if len(digits) > _CARD_MAX_DIGITS:
+            recent.clear()
+            digit_count = 0
+            continue
+        # Only groups that can still fit in a card belong in the window.
+        recent.append((group.start(), digits))
+        digit_count += len(digits)
+        while digit_count > _CARD_MAX_DIGITS:
+            digit_count -= len(recent.popleft()[1])
+
+        candidate = ""
+        for start, prefix in reversed(recent):
+            candidate = prefix + candidate
+            if len(candidate) > longest and _valid_card(candidate):
+                longest = len(candidate)
+                span = start, group.end()
+    return span
 
 
 def _valid_national_id(candidate: str) -> bool:
@@ -65,8 +93,6 @@ def _valid_national_id(candidate: str) -> bool:
 
 
 _RULES = (
-    ("credit_card", "high", "Valid credit card number",
-     re.compile(r"[0-9]+(?:[ -]+[0-9]+)*"), _valid_card),
     ("national_id", "high", "Egyptian national ID",
      re.compile(r"(?<![0-9])[23][0-9]{13}(?![0-9])"), _valid_national_id),
     ("password", "high", "Password disclosure",
@@ -96,6 +122,10 @@ def analyze(text: str) -> RiskReport:
         raise InvalidInputError("Text to analyze must be non-empty")
     normalized = text.translate(_ARABIC_DIGITS)
     findings = []
+    for run in _CARD_RUN.finditer(normalized):
+        span = _longest_card_span(run)
+        if span is not None:
+            findings.append(Finding("credit_card", *span, "high", "Valid credit card number"))
     for kind, severity, message, pattern, check in _RULES:
         for match in pattern.finditer(normalized):
             if check is None or check(match.group()):

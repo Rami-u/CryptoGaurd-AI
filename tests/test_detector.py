@@ -16,6 +16,20 @@ class DetectorTests(TestCase):
                 self.assertEqual([f.kind for f in report.findings], ["credit_card"])
         self.assertFalse(analyze("4539148803436468").findings)
 
+    def test_T20_card_span_excludes_adjacent_numbers(self) -> None:
+        for prefix, card, suffix in (
+            ("Card ", "4539148803436467", " 2 items"),
+            ("Pay ", "4539 1488 0343 6467", " 5 times"),
+            ("Card ", "4539-1488-0343-6467", " 2 items"),
+            ("Card ", "0 4539148803436467", " total"),
+        ):
+            with self.subTest(card_style=len(card)):
+                original = prefix + card + suffix
+                report = analyze(original)
+                self.assertEqual(report.level, "high")
+                spans = [(f.start, f.end) for f in report.findings if f.kind == "credit_card"]
+                self.assertEqual(spans, [(len(prefix), len(prefix) + len(card))])
+
     def test_T21_order_number_fails_luhn(self) -> None:
         report = analyze("Order 1234567890123456")
         self.assertEqual(report.level, "low")
@@ -36,7 +50,7 @@ class DetectorTests(TestCase):
 
     def test_arabic_digit_offsets(self) -> None:
         for card in ("٤٥٣٩١٤٨٨٠٣٤٣٦٤٦٧", "۴۵۳۹۱۴۸۸۰۳۴۳۶۴۶۷"):
-            original = f"🔒 رقم: {card}."
+            original = f"🔒 رقم: {card} ٢ مرة."
             finding = analyze(original).findings[0]
             self.assertEqual(original[finding.start:finding.end], card)
             self.assertEqual(finding.kind, "credit_card")
