@@ -2,6 +2,7 @@
 The dataset-specific case skips if no verified model has been generated.
 """
 from unittest import TestCase, skipUnless
+from unittest.mock import patch
 
 from ai.model_loader import MODEL_DIR
 from ai.password_model import MODEL_NAME, assess
@@ -16,6 +17,15 @@ class PasswordTests(TestCase):
                 self.assertEqual(result.label, "weak")
                 self.assertEqual(result.score, 1.0)
                 self.assertTrue(result.hints)
+
+    def test_T25_common_variants_override_the_model(self) -> None:
+        with patch("ai.password_model.load_model") as load_model:
+            for password in ("P@ssw0rd!", "Passw0rd123", "Letmein!!"):
+                with self.subTest(length=len(password)):
+                    result = assess(password)
+                    self.assertEqual((result.label, result.score), ("weak", 1.0))
+                    self.assertTrue(result.hints)
+            load_model.assert_not_called()
 
     @skipUnless((MODEL_DIR / MODEL_NAME).is_file(), "A trained password model is required")
     def test_T25_long_passphrase_is_strong(self) -> None:

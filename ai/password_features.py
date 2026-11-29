@@ -7,7 +7,8 @@ from functools import lru_cache
 from math import log2
 from pathlib import Path
 
-_COMMON_PATH = Path(__file__).resolve().parents[1] / "docs" / "COMMON_PASSWORDS.txt"
+_COMMON_PATH = Path(__file__).resolve().parents[1] / "data" / "common_passwords.txt"
+_LEET = str.maketrans("@013$57", "aolesst")
 _SEQUENCES = ("abcdefghijklmnopqrstuvwxyz", "0123456789", "qwertyuiop", "asdfghjkl", "zxcvbnm")
 _REPEAT = re.compile(r"(.{1,4})\1{2}")
 
@@ -16,6 +17,30 @@ _REPEAT = re.compile(r"(.{1,4})\1{2}")
 def common_examples() -> frozenset[str]:
     lines = _COMMON_PATH.read_text(encoding="utf-8").splitlines()
     return frozenset(line.casefold() for line in lines if line and not line.startswith("#"))
+
+
+def _trim_suffix(value: str) -> str:
+    end = len(value)
+    while end and not value[end - 1].isalpha():
+        end -= 1
+    return value[:end]
+
+
+def _lookup_forms(password: str) -> tuple[str, str, str]:
+    folded = password.casefold()
+    translated = folded.translate(_LEET)
+    # A trailing digit can represent a letter or belong to an added suffix.
+    return folded, _trim_suffix(translated), _trim_suffix(folded).translate(_LEET)
+
+
+@lru_cache(maxsize=1)
+def _common_forms() -> frozenset[str]:
+    return frozenset(form for example in common_examples() for form in _lookup_forms(example) if form)
+
+
+def is_common_password(password: str) -> bool:
+    common = _common_forms()
+    return any(form in common for form in _lookup_forms(password))
 
 
 def _entropy(password: str) -> float:
@@ -35,7 +60,6 @@ def _has_sequence(password: str) -> bool:
 
 
 def characteristics(passwords: list[str]) -> list[list[float]]:
-    common = common_examples()
     features = []
     for password in passwords:
         counts = [
@@ -46,7 +70,7 @@ def characteristics(passwords: list[str]) -> list[list[float]]:
         ]
         features.append([
             len(password), *counts, sum(count > 0 for count in counts), _entropy(password),
-            int(password.casefold() in common), int(bool(_REPEAT.search(password))),
+            int(is_common_password(password)), int(bool(_REPEAT.search(password))),
             int(_has_sequence(password)),
         ])
     return features

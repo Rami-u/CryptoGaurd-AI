@@ -20,7 +20,7 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from ai.model_loader import MANIFEST_NAME, MODEL_DIR
 from ai.password_features import characteristics, common_examples
-from ai.password_model import MIN_LENGTH, MODEL_NAME
+from ai.password_model import MODEL_NAME, weak_password_hint
 from crypto.hashing import sha256_file
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +99,10 @@ def _pipeline(classifier: LogisticRegression | RandomForestClassifier) -> Pipeli
 
 def _predictions(model: Pipeline, passwords: list[str]) -> list[str]:
     predictions = model.predict(passwords)
-    return ["weak" if len(password) < MIN_LENGTH else str(label) for password, label in zip(passwords, predictions)]
+    return [
+        "weak" if weak_password_hint(password) is not None else str(label)
+        for password, label in zip(passwords, predictions)
+    ]
 
 
 def _choose_model(examples: dict[str, str]) -> tuple[Pipeline, list[str], list[str], dict[str, float]]:
