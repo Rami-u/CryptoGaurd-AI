@@ -17,3 +17,16 @@ build/
 # Editors
 .idea/
 .vscode/
+
+# Local workflow and course files
+AGENTS.md
+PROMPTS.md
+PROJECT_MEMORY.md
+LEARNING_LOG.md
+NEEDS_HUMAN.md
+run_prompts.py
+docs/REPORT_DRAFT.md
+docs/SLIDES_OUTLINE.md
+docs/QA_PREP.md
+Project Instructions for Computer Security and Cryptography.pdf.pdf
+Sheet 3 Cryptography Assignment.docx
