@@ -1,6 +1,6 @@
 # CryptoGuard AI
 
-CryptoGuard AI is an offline desktop app for learning cryptography and protecting local text and files. Smart Scan detects structured sensitive data and recommends an operation based on what you want to do.
+CryptoGuard AI is an offline desktop app for learning cryptography and protecting local text and files. Smart Scan combines structured rules and a text classifier, then recommends an operation based on what you want to do.
 
 ## Run on a fresh machine
 
@@ -10,13 +10,14 @@ Use a regular desktop installation of Python 3.10 or newer with Tkinter. On Wind
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m training.train_password
+.\.venv\Scripts\python.exe -m training.train_detector
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe main.py
 ```
 
 On macOS or Linux, create the environment with `python3 -m venv .venv`, and use `.venv/bin/python` for the remaining commands. If you already have a suitable active environment, use `python`.
 
-Password training is an offline setup step after dependencies are installed. It uses zxcvbn to label synthetic examples and compare the trained classifier. The app still opens with crypto and rule-based scanning if the verified model is missing.
+Both training commands work offline after dependencies are installed. Password training labels synthetic examples with zxcvbn. The detector trains on synthetic Faker examples and evaluates separate template families and drafted sentences. Smart Scan counts the classifier's prediction at confidence 0.60 or higher and keeps the rule level as its minimum. If a verified model is unavailable, the app reports which feature is disabled and keeps rule-based scanning and crypto available.
 
 ## Use the app
 
@@ -28,7 +29,7 @@ Password training is an offline setup step after dependencies are installed. It 
 
 For the demo, scan the provided text, choose Store and apply the AES recommendation. Show the Weak and Strong assessments, then encrypt, decrypt and edit the Base64 package to show rejection. Finish by verifying a signature before and after changing the message. [Fixed demo](docs/DEMO_SCRIPT.md), [desktop checklist](docs/GUI_CHECKLIST.md)
 
-See [the data notes](docs/DATA_NOTES.md) for training inputs and evaluation limits.
+Training inputs, the evaluation limits and the measured comparison are recorded in the project docs. [Data notes](docs/DATA_NOTES.md), [password metrics](docs/metrics/password_metrics.md), [detector ablation](docs/metrics/detector_metrics.md)
 
 ## Reproduce the benchmark
 

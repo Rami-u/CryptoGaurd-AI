@@ -1,19 +1,22 @@
-"""Find structured sensitive data with local rules.
-Return text spans and generic messages so reports never contain secret values.
+"""Combine local sensitivity rules and a verified text classifier.
+Return generic reasons and spans without copying sensitive values.
 """
 import re
 from collections import deque
 from dataclasses import dataclass
 from datetime import date
 
+from ai.model_loader import ModelUnavailableError, load_model
 from crypto.errors import InvalidInputError
 
+MODEL_NAME = "detector_model.joblib"
 # Egyptian users often type either Arabic digit set. Each maps to one character.
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
 _GOVERNORATE_CODES = frozenset(
     "01 02 03 04 11 12 13 14 15 16 17 18 19 21 22 23 24 25 26 27 28 29 31 32 33 34 35 88".split()
 )
-_LEVELS = {"low": 0, "medium": 1, "high": 2}
+RISK_LEVELS = ("low", "medium", "high")
+_LEVELS = {level: rank for rank, level in enumerate(RISK_LEVELS)}
 # The card rule accepts payment card lengths before calculating Luhn.
 _CARD_MIN_DIGITS = 13
 _CARD_MAX_DIGITS = 19
@@ -117,7 +120,7 @@ def _fuse_levels(rule_level: str, probabilities: dict[str, float]) -> str:
     return max(rule_level, ml_level, key=_LEVELS.__getitem__)
 
 
-def analyze(text: str) -> RiskReport:
+def analyze_rules(text: str) -> RiskReport:
     if not isinstance(text, str) or not text.strip():
         raise InvalidInputError("Text to analyze must be non-empty")
     normalized = text.translate(_ARABIC_DIGITS)
@@ -133,4 +136,29 @@ def analyze(text: str) -> RiskReport:
     findings.sort(key=lambda finding: (finding.start, finding.end))
     rule_level = max((finding.severity for finding in findings), key=_LEVELS.__getitem__, default="low")
     reasons = list(dict.fromkeys(finding.message for finding in findings))
-    return RiskReport(_fuse_levels(rule_level, {}), findings, None, {}, reasons or ["No sensitive patterns found"])
+    return RiskReport(rule_level, findings, None, {}, reasons or ["No sensitive patterns found"])
+
+
+def _model_probabilities(text: str) -> dict[str, float]:
+    try:
+        model = load_model(MODEL_NAME)
+        scores = model.predict_proba([text])[0]
+        probabilities = {str(level): float(score) for level, score in zip(model.classes_, scores)}
+    except (ModelUnavailableError, AttributeError, ValueError, TypeError, IndexError):
+        return {}
+    if probabilities.keys() != _LEVELS.keys() or not all(0 <= score <= 1 for score in probabilities.values()):
+        return {}
+    return probabilities
+
+
+def analyze(text: str) -> RiskReport:
+    report = analyze_rules(text)
+    probabilities = _model_probabilities(text)
+    if not probabilities:
+        return report
+
+    ml_level = max(probabilities, key=probabilities.__getitem__)
+    level = _fuse_levels(report.level, probabilities)
+    if level != report.level:
+        report.reasons.append(f"The text classifier found {level}-risk context.")
+    return RiskReport(level, report.findings, ml_level, probabilities, report.reasons)

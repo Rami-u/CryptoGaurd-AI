@@ -1,9 +1,11 @@
 """Check detector patterns and their risk levels using synthetic examples.
 Keep secret values in the test inputs and out of the returned findings.
 """
-from unittest import TestCase
+from unittest import TestCase, skipUnless
+from unittest.mock import Mock, patch
 
-from ai.detector import _fuse_levels, analyze
+from ai.detector import MODEL_NAME, RISK_LEVELS, _fuse_levels, analyze
+from ai.model_loader import MODEL_DIR, ModelUnavailableError
 from crypto.errors import InvalidInputError
 
 
@@ -59,6 +61,36 @@ class DetectorTests(TestCase):
         self.assertEqual(_fuse_levels("high", {"low": 0.99}), "high")
         self.assertEqual(_fuse_levels("low", {"high": 0.59}), "low")
         self.assertEqual(_fuse_levels("low", {"high": 0.60}), "high")
+
+    def test_T24_analyze_keeps_high_rule_with_a_low_model_prediction(self) -> None:
+        model = Mock(classes_=["high", "low", "medium"])
+        model.predict_proba.return_value = [[0.02, 0.97, 0.01]]
+        with patch("ai.detector.load_model", return_value=model):
+            report = analyze("password: abc123")
+        self.assertEqual((report.level, report.ml_level), ("high", "low"))
+        self.assertEqual(report.ml_probabilities["low"], 0.97)
+        self.assertEqual(report.reasons, ["Password disclosure"])
+
+    def test_T24_analyze_raises_risk_with_confident_context(self) -> None:
+        model = Mock(classes_=["high", "low", "medium"])
+        model.predict_proba.return_value = [[0.84, 0.1, 0.06]]
+        with patch("ai.detector.load_model", return_value=model):
+            report = analyze("The portal unlock phrase is blueorchid.")
+        self.assertEqual((report.level, report.ml_level), ("high", "high"))
+        self.assertFalse(report.findings)
+        self.assertIn("The text classifier found high-risk context.", report.reasons)
+
+    def test_T24_unavailable_detector_uses_rules(self) -> None:
+        with patch("ai.detector.load_model", side_effect=ModelUnavailableError("test model unavailable")):
+            report = analyze("password: abc123")
+        self.assertEqual((report.level, report.ml_level, report.ml_probabilities), ("high", None, {}))
+
+    @skipUnless((MODEL_DIR / MODEL_NAME).is_file(), "A trained detector model is required")
+    def test_T24_verified_model_returns_probabilities(self) -> None:
+        report = analyze("My password is hunter2.")
+        self.assertIn(report.ml_level, RISK_LEVELS)
+        self.assertEqual(set(report.ml_probabilities), set(RISK_LEVELS))
+        self.assertAlmostEqual(sum(report.ml_probabilities.values()), 1.0)
 
     def test_contact_and_key_patterns(self) -> None:
         contacts = analyze("Contact test@example.org or +20 1012345678.")

@@ -11,3 +11,11 @@ zxcvbn gives the synthetic training examples their labels. Scores 0–1 are Weak
 The separate `data/handlabeled_passwords.csv` contains 30 invented examples with proposed labels. The student still needs to review these labels. The script excludes those examples from training and validation.
 
 A compatible CSV in `data/raw/` can supply labeled data when available. The script records the local source path in its metrics. Only use public examples or synthetic data in this project.
+
+## Sensitive-data detector
+
+`python -m training.train_detector` generates the **synthetic** datasets with Faker in memory. The measured run used 2,400 training sentences across 24 template families and 600 held-out sentences across 12 different families. The classifier uses word unigrams and bigrams with TF-IDF and multinomial Logistic Regression.
+
+Codex drafted the 60 separately styled evaluation sentences in [`data/handwritten_detector_test.csv`](../data/handwritten_detector_test.csv). The student should review the sentences and their labels by hand. They include benign numbers and 17 High examples with no structured rule match.
+
+The ablation compares rules alone, the classifier's top prediction and their confidence-gated combination. The drafted-set macro-F1 was 0.4707 for rules, 0.7835 for ML and 0.7519 for fusion. Fusion preserves rule priorities. Its confidence gate left some context disclosures at lower risk. [Full detector evaluation](metrics/detector_metrics.md)

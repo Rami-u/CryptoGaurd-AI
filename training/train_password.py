@@ -2,13 +2,10 @@
 Keep examples in memory and publish only the selected model and aggregate metrics.
 """
 import csv
-import json
 from pathlib import Path
 from string import ascii_letters, ascii_lowercase, digits
-from tempfile import NamedTemporaryFile
 from typing import Callable
 
-import joblib
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -18,10 +15,9 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline, make_pipeline, make_union
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from ai.model_loader import MANIFEST_NAME, MODEL_DIR
 from ai.password_features import characteristics, common_examples
 from ai.password_model import MODEL_NAME, weak_password_hint
-from crypto.hashing import sha256_file
+from training.model_artifacts import save_model
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -167,28 +163,6 @@ def _report(
     return "\n".join(lines) + "\n"
 
 
-def _save_model(model: Pipeline) -> None:
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    manifest_path = MODEL_DIR / MANIFEST_NAME
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    with NamedTemporaryFile(dir=MODEL_DIR, suffix=".tmp", delete=False) as file:
-        staged_model = Path(file.name)
-    try:
-        joblib.dump(model, staged_model, compress=3)
-        manifest[MODEL_NAME] = sha256_file(str(staged_model))
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=MODEL_DIR, delete=False) as file:
-            staged_manifest = Path(file.name)
-            json.dump(manifest, file, indent=2, sort_keys=True)
-            file.write("\n")
-        try:
-            staged_model.replace(MODEL_DIR / MODEL_NAME)
-            staged_manifest.replace(manifest_path)
-        finally:
-            staged_manifest.unlink(missing_ok=True)
-    finally:
-        staged_model.unlink(missing_ok=True)
-
-
 def main() -> int:
     try:
         from zxcvbn import zxcvbn
@@ -209,7 +183,11 @@ def main() -> int:
         print("Training requires enough labeled examples of each password strength.")
         return 1
     report = _report(model, test, labels, review, baseline, source, scores)
-    _save_model(model)
+    try:
+        save_model(model, MODEL_NAME)
+    except RuntimeError as error:
+        print(error)
+        return 1
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.write_text(report, encoding="utf-8")
     print(report, end="")

@@ -4,8 +4,9 @@ Failures become safe status messages and files obey the app limit.
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import call, patch
 
+from ai import detector, password_model
 from ai.model_loader import ModelUnavailableError
 from services import controller
 
@@ -35,6 +36,14 @@ class ControllerTests(TestCase):
         self.assertIn("AI features disabled", result.message)
         self.assertEqual(controller.analyze("Meeting tomorrow").status, "ok")
         self.assertEqual(controller.compute_integrity("sha-256", "sample").status, "ok")
+
+    def test_startup_loads_both_models_and_reports_partial_availability(self) -> None:
+        missing = ModelUnavailableError("test detector unavailable")
+        with patch("services.controller.load_model", side_effect=[object(), missing]) as load:
+            result = controller.initialize_models()
+        self.assertEqual(load.call_args_list, [call(password_model.MODEL_NAME), call(detector.MODEL_NAME)])
+        self.assertEqual(result.status, "warning")
+        self.assertIn("sensitive-data detection", result.message)
 
     def test_file_limit_rejects_overflow_without_partial_output(self) -> None:
         with NamedTemporaryFile(dir=".", delete=False) as file:

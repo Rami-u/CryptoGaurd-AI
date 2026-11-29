@@ -50,11 +50,18 @@ def submit(work: Callable[[], Result], results: Queue[Result]) -> None:
 
 def initialize_models() -> Result:
     def initialize() -> Result:
-        try:
-            load_model(password_model.MODEL_NAME)
-        except ModelUnavailableError:
-            return Result("warning", _AI_DISABLED)
-        return Result("ok", "Password strength model is ready.")
+        unavailable = []
+        for filename, label in (
+            (password_model.MODEL_NAME, "password strength"),
+            (detector.MODEL_NAME, "sensitive-data detection"),
+        ):
+            try:
+                load_model(filename)
+            except ModelUnavailableError:
+                unavailable.append(label)
+        if unavailable:
+            return Result("warning", "AI features disabled: " + ", ".join(unavailable) + ".")
+        return Result("ok", "Password strength and sensitive-data models are ready.")
 
     return _guard(initialize)
 
