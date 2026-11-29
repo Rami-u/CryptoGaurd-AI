@@ -1,0 +1,12 @@
+operation,size,size_bytes,median_ms,status,cpu,python,trials
+PBKDF2 alone,One key,,262.571,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+AES-GCM round trip (with PBKDF2),1 KB,1024,500.830,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Hybrid RSA round trip,1 KB,1024,31.312,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Direct RSA round trip,1 KB,1024,,not possible,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+AES-GCM round trip (with PBKDF2),1 MB,1048576,500.709,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Hybrid RSA round trip,1 MB,1048576,32.387,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Direct RSA round trip,1 MB,1048576,,not possible,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+AES-GCM round trip (with PBKDF2),10 MB,10485760,515.688,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Hybrid RSA round trip,10 MB,10485760,49.122,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Direct RSA round trip,10 MB,10485760,,not possible,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10
+Direct RSA round trip,190 bytes,190,31.463,measured,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",3.13.3,10

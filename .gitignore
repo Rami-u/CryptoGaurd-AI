@@ -1,0 +1,19 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+pytest-cache-files-*/
+*.egg-info/
+dist/
+build/
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Editors
+.idea/
+.vscode/
