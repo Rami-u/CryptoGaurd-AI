@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
+from gui import theme
 from gui.widgets import TextActions, get_text, set_text
 from services import controller
 
@@ -31,8 +32,10 @@ class SmartScanTab(ctk.CTkFrame):
         self.grid_columnconfigure(1, weight=2)
         self.grid_rowconfigure(1, weight=1)
 
-        ctk.CTkLabel(self, text="Text to scan", font=ctk.CTkFont(size=15, weight="bold")).grid(row=0, sticky="w")
-        self.input = ctk.CTkTextbox(self, wrap="word", undo=False)
+        ctk.CTkLabel(self, text="Text to scan", font=theme.font_section(), text_color=theme.TEXT_PRIMARY).grid(
+            row=0, sticky="w",
+        )
+        self.input = ctk.CTkTextbox(self, wrap="word", undo=False, font=theme.font_body(), **theme.textbox_kwargs())
         self.input.grid(row=1, column=0, sticky="nsew", padx=(0, 14), pady=6)
         self.input.bind("<<Modified>>", self._on_edit)
         for label, color in _HIGHLIGHTS.items():
@@ -40,44 +43,60 @@ class SmartScanTab(ctk.CTkFrame):
         self.actions = TextActions(self, self._copy, self._save, self._load, self._clear)
         self.actions.grid(row=2, column=0, sticky="w", pady=(4, 0))
 
-        details = ctk.CTkScrollableFrame(self, width=352)
+        details = theme.create_card(self, width=360)
         details.grid(row=0, column=1, rowspan=3, sticky="nsew")
         details.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(details, text="Intent", anchor="w").grid(row=0, sticky="ew", padx=8, pady=(4, 0))
+        details.grid_rowconfigure(6, weight=1)
+        ctk.CTkLabel(details, text="Intent", anchor="w", font=theme.font_section(), text_color=theme.TEXT_PRIMARY).grid(
+            row=0, sticky="ew", padx=14, pady=(12, 2),
+        )
         self.intent = ctk.CTkOptionMenu(details, values=["Store", "Send", "Verify"], command=self._recommend)
-        self.intent.grid(row=1, sticky="ew", padx=8, pady=4)
+        self.intent.grid(row=1, sticky="ew", padx=14, pady=4)
         self.goal = ctk.CTkOptionMenu(details, values=list(_GOALS), command=self._recommend)
-        self.goal.grid(row=2, sticky="ew", padx=8, pady=4)
+        self.goal.grid(row=2, sticky="ew", padx=14, pady=4)
         self.goal.grid_remove()
-        self.analyze = ctk.CTkButton(details, text="Analyze", command=self._analyze)
-        self.analyze.grid(row=3, sticky="ew", padx=8, pady=(6, 12))
+        self.analyze = theme.primary_button(details, "Analyze", self._analyze)
+        self.analyze.grid(row=3, sticky="ew", padx=14, pady=(6, 12))
 
-        self.badge = ctk.CTkLabel(details, text="Awaiting scan", corner_radius=8, anchor="w", padx=10, height=30)
-        self.badge.grid(row=4, sticky="ew", padx=8)
-        self.reasons = ctk.CTkLabel(details, text="", anchor="w", justify="left", wraplength=330)
-        self.reasons.grid(row=5, sticky="ew", padx=8)
-        self.findings = ctk.CTkTextbox(details, height=96, state="disabled", wrap="word")
-        self.findings.grid(row=6, sticky="ew", padx=8, pady=6)
-        self.algorithm = ctk.CTkLabel(details, text="", anchor="w", font=ctk.CTkFont(size=15, weight="bold"))
-        self.algorithm.grid(row=7, sticky="ew", padx=8)
-        self.reason = ctk.CTkLabel(details, text="", anchor="w", justify="left", wraplength=330)
-        self.reason.grid(row=8, sticky="ew", padx=8)
-        self.apply = ctk.CTkButton(details, text="Apply", command=self._apply, state="disabled")
-        self.apply.grid(row=9, sticky="ew", padx=8, pady=(8, 4))
-        self.alternative = ctk.CTkButton(details, text="Apply AES instead", command=lambda: self._apply(True))
-        self.alternative.grid(row=10, sticky="ew", padx=8, pady=4)
+        self.badge = ctk.CTkLabel(
+            details, text="Awaiting scan", corner_radius=8, anchor="w", padx=10, height=30,
+            fg_color=theme.BG_CARD_ALT, text_color=theme.TEXT_MUTED, font=theme.font_small(),
+        )
+        self.badge.grid(row=4, sticky="ew", padx=14)
+        self.reasons = ctk.CTkLabel(
+            details, text="", anchor="w", justify="left", wraplength=325, font=theme.font_small(), text_color=theme.TEXT_MUTED,
+        )
+        self.reasons.grid(row=5, sticky="ew", padx=14, pady=(6, 0))
+        self.findings = ctk.CTkTextbox(
+            details, height=110, state="disabled", wrap="word", font=theme.font_body(), **theme.textbox_kwargs(),
+        )
+        self.findings.grid(row=6, sticky="nsew", padx=14, pady=8)
+        set_text(self.findings, "Paste text or load a .txt file, then click Analyze to detect sensitive data.")
+        self.algorithm = ctk.CTkLabel(
+            details, text="", anchor="w", font=theme.font_section(), text_color=theme.TEXT_PRIMARY,
+        )
+        self.algorithm.grid(row=7, sticky="ew", padx=14)
+        self.reason = ctk.CTkLabel(
+            details, text="", anchor="w", justify="left", wraplength=325, font=theme.font_small(), text_color=theme.TEXT_MUTED,
+        )
+        self.reason.grid(row=8, sticky="ew", padx=14, pady=(2, 6))
+        self.apply = theme.primary_button(details, "Apply Recommendation", self._apply)
+        self.apply.grid(row=9, sticky="ew", padx=14, pady=(4, 12))
+        theme.set_button_enabled(self.apply, False, primary=True)
+        self.alternative = theme.secondary_button(details, "Apply AES instead", lambda: self._apply(True))
+        self.alternative.grid(row=10, sticky="ew", padx=14, pady=(0, 12))
         self.alternative.grid_remove()
 
     def _reset_report(self) -> None:
         self.report = self.recommendation = self.scanned_text = None
         for level in _HIGHLIGHTS:
             self.input.tag_remove(level, "1.0", "end")
-        self.badge.configure(text="Awaiting scan", fg_color="transparent")
+        self.badge.configure(text="Awaiting scan", fg_color=theme.BG_CARD_ALT, text_color=theme.TEXT_MUTED)
         self.reasons.configure(text="")
         self.algorithm.configure(text="")
         self.reason.configure(text="")
-        set_text(self.findings, "")
-        self.apply.configure(state="disabled")
+        set_text(self.findings, "Paste text or load a .txt file, then click Analyze to detect sensitive data.")
+        theme.set_button_enabled(self.apply, False, primary=True)
         self.alternative.grid_remove()
 
     def _on_edit(self, event: object) -> None:
@@ -104,7 +123,8 @@ class SmartScanTab(ctk.CTkFrame):
 
     def _show_report(self) -> None:
         level = self.report.level
-        self.badge.configure(text=f"{level.title()} risk", fg_color=_RISK_COLORS[level])
+        bg, fg = theme.RISK_BADGE[level]
+        self.badge.configure(text=f"{level.title()} risk", fg_color=bg, text_color=fg)
         self.reasons.configure(text="\n".join(self.report.reasons))
         lines = []
         for finding in self.report.findings:
@@ -115,6 +135,8 @@ class SmartScanTab(ctk.CTkFrame):
         self.input.tag_raise("high")
         set_text(self.findings, "\n".join(lines) or "No findings.")
         self._recommend()
+        if self.recommendation is not None:
+            self.app.record_scan("Smart Scan", level, len(self.report.findings), self.recommendation.algorithm)
 
     def _recommend(self, choice: str | None = None) -> None:
         intent = self.intent.get().lower()
@@ -134,7 +156,7 @@ class SmartScanTab(ctk.CTkFrame):
         algorithm = self.recommendation.algorithm
         self.algorithm.configure(text=_ALGORITHMS[algorithm])
         self.reason.configure(text="\n".join([self.recommendation.rationale, *self.recommendation.warnings]))
-        self.apply.configure(state="disabled" if algorithm == "none" else "normal")
+        theme.set_button_enabled(self.apply, algorithm != "none", primary=True)
         if algorithm == "rsa-hybrid":
             self.alternative.grid()
         else:

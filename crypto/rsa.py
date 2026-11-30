@@ -134,10 +134,10 @@ def rsa_encrypt_direct(data: bytes, public_pem: bytes) -> bytes:
 
 
 def rsa_decrypt_direct(blob: bytes, private_pem: bytes, passphrase: str | None = None) -> bytes:
-    if not isinstance(blob, bytes):
-        raise InvalidInputError("Encrypted data must be bytes")
+    if not isinstance(blob, bytes) or not blob:
+        raise InvalidInputError("Encrypted data must be non-empty bytes")
     if len(blob) != WRAPPED_KEY_BYTES:
-        raise DecryptionError()
+        raise InvalidInputError(f"Direct RSA ciphertext must be {WRAPPED_KEY_BYTES} bytes")
     private = _load_private(private_pem, passphrase)
     try:
         return private.decrypt(blob, _oaep())

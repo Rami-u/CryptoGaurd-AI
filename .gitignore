@@ -19,6 +19,8 @@ build/
 .vscode/
 
 # Local workflow and course files
+data/raw/
+data/processed/
 AGENTS.md
 PROMPTS.md
 PROJECT_MEMORY.md

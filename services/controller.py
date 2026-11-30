@@ -252,7 +252,7 @@ def decrypt_rsa(
         try:
             return data.decode("utf-8")
         except UnicodeDecodeError:
-            raise DecryptionError() from None
+            raise InvalidInputError("Decrypted data is not valid UTF-8 text; use File mode for binary data.") from None
 
     return _perform(decrypt, "RSA decryption complete.")
 

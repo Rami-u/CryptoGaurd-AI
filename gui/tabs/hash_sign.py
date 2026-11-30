@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
+from gui import theme
 from gui.widgets import OutputPanel, PayloadInput, PemInput, get_text, set_text
 from services import controller
 
@@ -28,30 +29,41 @@ class HashSignTab(ctk.CTkFrame):
         fields.grid_rowconfigure(2, weight=1)
         self.mode = ctk.CTkOptionMenu(fields, values=list(_MODES), command=self._select)
         self.mode.grid(row=0, sticky="ew")
-        self.help = ctk.CTkLabel(fields, text="", anchor="w", justify="left", wraplength=400)
+        self.help = ctk.CTkLabel(
+            fields, text="", anchor="w", justify="left", wraplength=400, font=theme.font_small(), text_color=theme.TEXT_MUTED,
+        )
         self.help.grid(row=1, sticky="ew", pady=4)
         self.input = PayloadInput(fields, app)
         self.input.grid(row=2, sticky="nsew")
-        self.secret = ctk.CTkEntry(fields, placeholder_text="Shared HMAC secret", show="*")
+        self.secret = ctk.CTkEntry(fields, placeholder_text="Shared HMAC secret", show="*", **theme.entry_kwargs())
         self.secret.grid(row=3, sticky="ew", pady=(8, 0))
         self.key = PemInput(fields, app, "PEM key (private to sign, public to verify)")
         self.key.grid(row=4, sticky="ew", pady=(8, 0))
-        self.passphrase = ctk.CTkEntry(fields, placeholder_text="Private-key passphrase (optional)", show="*")
+        self.passphrase = ctk.CTkEntry(
+            fields, placeholder_text="Private-key passphrase (optional)", show="*", **theme.entry_kwargs(),
+        )
         self.passphrase.grid(row=5, sticky="ew", pady=(6, 0))
-        self.expected_label = ctk.CTkLabel(fields, text="", anchor="w")
+        self.expected_label = ctk.CTkLabel(fields, text="", anchor="w", font=theme.font_small())
         self.expected_label.grid(row=6, sticky="ew", pady=(6, 0))
-        self.expected = ctk.CTkTextbox(fields, height=52, wrap="word", undo=False)
+        self.expected = ctk.CTkTextbox(
+            fields, height=58, wrap="word", undo=False, font=theme.font_mono(), **theme.textbox_kwargs(),
+        )
         self.expected.grid(row=7, sticky="ew")
 
         actions = ctk.CTkFrame(fields, fg_color="transparent")
-        actions.grid(row=8, sticky="w", pady=(8, 0))
-        self.compute = ctk.CTkButton(actions, text="Compute", width=100, command=lambda: self._process(False))
+        actions.grid(row=8, sticky="w", pady=(10, 0))
+        self.compute = theme.primary_button(actions, "Compute", lambda: self._process(False), width=110)
         self.compute.grid(row=0, column=0, padx=(0, 8))
-        self.verify = ctk.CTkButton(actions, text="Verify", width=100, command=lambda: self._process(True))
+        self.verify = theme.secondary_button(actions, "Verify", lambda: self._process(True), width=110)
         self.verify.grid(row=0, column=1)
         self.output = OutputPanel(self, app, self._load, self._clear)
         self.output.grid(row=0, column=1, sticky="nsew")
         self._select("SHA-256")
+
+    def select_mode(self, label: str) -> None:
+        if label in _MODES:
+            self.mode.set(label)
+            self._select(label)
 
     def apply_text(self, text: str, algorithm: str, risk: str, intent: str) -> None:
         for label, code in _MODES.items():

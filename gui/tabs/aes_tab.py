@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
+from gui import theme
 from gui.widgets import OutputPanel, PayloadInput
 from services import controller
 
@@ -42,39 +43,69 @@ class AesTab(ctk.CTkFrame):
         self.input = PayloadInput(fields, app, encrypted_text=True)
         self.input.grid(row=0, sticky="nsew")
 
-        password_row = ctk.CTkFrame(fields, fg_color="transparent")
-        password_row.grid(row=1, sticky="ew", pady=(8, 4))
-        password_row.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(password_row, text="Password", anchor="w").grid(row=0, column=0, sticky="ew")
-        self.password_entry = ctk.CTkEntry(password_row, textvariable=self.password, show="*")
-        self.password_entry.grid(row=1, column=0, sticky="ew")
-        self.show_password = ctk.CTkCheckBox(password_row, text="Show", command=self._toggle_password)
-        self.show_password.grid(row=1, column=1, padx=(10, 0), sticky="e")
-        confirm_row = ctk.CTkFrame(fields, fg_color="transparent")
-        confirm_row.grid(row=2, sticky="ew")
-        confirm_row.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(confirm_row, text="Confirm password to encrypt", anchor="w").grid(row=0, sticky="ew")
-        self.confirm_entry = ctk.CTkEntry(confirm_row, textvariable=self.confirm, show="*")
-        self.confirm_entry.grid(row=1, sticky="ew")
-        self.confirm_note = ctk.CTkLabel(fields, text="", anchor="w", height=20)
-        self.confirm_note.grid(row=3, sticky="ew")
+        key_card = theme.create_card(fields)
+        key_card.grid(row=1, sticky="ew", pady=(10, 8))
+        key_card.grid_columnconfigure(0, weight=1)
 
-        self.strength = ctk.CTkProgressBar(fields, height=6)
-        self.strength.grid(row=4, sticky="ew")
+        password_row = ctk.CTkFrame(key_card, fg_color="transparent")
+        password_row.grid(row=0, sticky="ew", padx=12, pady=(10, 4))
+        password_row.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(password_row, text="Password", anchor="w", font=theme.font_small()).grid(
+            row=0, column=0, sticky="ew",
+        )
+        self.password_entry = ctk.CTkEntry(
+            password_row, textvariable=self.password, show="*", **theme.entry_kwargs(),
+        )
+        self.password_entry.grid(row=1, column=0, sticky="ew")
+        self.show_password = ctk.CTkCheckBox(
+            password_row, text="Show", width=60, font=theme.font_small(), command=self._toggle_password,
+        )
+        self.show_password.grid(row=1, column=1, padx=(10, 0), sticky="e")
+
+        confirm_row = ctk.CTkFrame(key_card, fg_color="transparent")
+        confirm_row.grid(row=1, sticky="ew", padx=12, pady=(2, 0))
+        confirm_row.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(confirm_row, text="Confirm password to encrypt", anchor="w", font=theme.font_small()).grid(
+            row=0, sticky="ew",
+        )
+        self.confirm_entry = ctk.CTkEntry(
+            confirm_row, textvariable=self.confirm, show="*", **theme.entry_kwargs(),
+        )
+        self.confirm_entry.grid(row=1, sticky="ew")
+        self.confirm_note = ctk.CTkLabel(
+            key_card, text="", anchor="w", height=18, font=theme.font_small(), text_color=theme.TEXT_MUTED,
+        )
+        self.confirm_note.grid(row=2, sticky="ew", padx=12)
+
+        self.strength = ctk.CTkProgressBar(key_card, height=8, corner_radius=4)
+        self.strength.grid(row=3, sticky="ew", padx=12, pady=(2, 4))
         self.strength.set(0)
-        self.strength_label = ctk.CTkLabel(fields, text="Password strength", anchor="w")
-        self.strength_label.grid(row=5, sticky="ew")
-        self.strength_note = ctk.CTkLabel(fields, text="", anchor="w", justify="left", wraplength=400)
-        self.strength_note.grid(row=6, sticky="ew")
-        self.override = ctk.CTkCheckBox(fields, text="Use this password anyway", command=self._sync_buttons)
-        self.override.grid(row=7, sticky="w", pady=4)
+        self.strength_label = ctk.CTkLabel(
+            key_card, text="Password strength", anchor="w", font=theme.font_small(), text_color=theme.TEXT_PRIMARY,
+        )
+        self.strength_label.grid(row=4, sticky="ew", padx=12)
+        self.strength_note = ctk.CTkLabel(
+            key_card, text="", anchor="w", justify="left", wraplength=390, font=theme.font_small(),
+        )
+        self.strength_note.grid(row=5, sticky="ew", padx=12, pady=(0, 6))
+        self.override = ctk.CTkCheckBox(
+            key_card, text="Use this password anyway", font=theme.font_small(), command=self._sync_buttons,
+        )
+        self.override.grid(row=6, sticky="w", padx=12, pady=(0, 8))
         self.override.grid_remove()
 
+        self.runtime_info = ctk.CTkLabel(
+            fields,
+            text="AES-256-GCM · PBKDF2-HMAC-SHA256 (600,000 rounds) · Intent: store · Risk: low",
+            anchor="w", font=theme.font_small(), text_color=theme.TEXT_MUTED,
+        )
+        self.runtime_info.grid(row=2, sticky="ew", pady=(0, 6))
+
         actions = ctk.CTkFrame(fields, fg_color="transparent")
-        actions.grid(row=8, sticky="w", pady=(6, 0))
-        self.encrypt = ctk.CTkButton(actions, text="Encrypt", width=100, command=lambda: self._process(False))
+        actions.grid(row=3, sticky="w")
+        self.encrypt = theme.primary_button(actions, "Encrypt", lambda: self._process(False), width=110)
         self.encrypt.grid(row=0, column=0, padx=(0, 8))
-        self.decrypt = ctk.CTkButton(actions, text="Decrypt", width=100, command=lambda: self._process(True))
+        self.decrypt = theme.secondary_button(actions, "Decrypt", lambda: self._process(True), width=110)
         self.decrypt.grid(row=0, column=1)
         self.output = OutputPanel(self, app, self._load, self._clear)
         self.output.grid(row=0, column=1, sticky="nsew")
@@ -85,6 +116,9 @@ class AesTab(ctk.CTkFrame):
 
     def apply_text(self, text: str, algorithm: str, risk: str, intent: str) -> None:
         self.intent, self.risk = intent, risk
+        self.runtime_info.configure(
+            text=f"AES-256-GCM · PBKDF2-HMAC-SHA256 (600,000 rounds) · Intent: {intent} · Risk: {risk}",
+        )
         self.input.set_input(text)
         self.output.set_output(None)
         self._password_changed()
@@ -143,8 +177,8 @@ class AesTab(ctk.CTkFrame):
         password, confirm = self.password.get(), self.confirm.get()
         confirmed = bool(password) and password == confirm
         allowed = self._ready and confirmed and (not self._weak or bool(self.override.get()))
-        self.encrypt.configure(state="normal" if allowed and not self._busy else "disabled")
-        self.decrypt.configure(state="disabled" if self._busy else "normal")
+        theme.set_button_enabled(self.encrypt, allowed and not self._busy, primary=True)
+        theme.set_button_enabled(self.decrypt, not self._busy, primary=False)
         self.confirm_note.configure(text="Passwords must match." if confirm and not confirmed else "")
 
     def _process(self, decrypt: bool) -> None:
@@ -176,6 +210,9 @@ class AesTab(ctk.CTkFrame):
     def _clear(self) -> None:
         self.input.clear()
         self.intent, self.risk = "store", "low"
+        self.runtime_info.configure(
+            text="AES-256-GCM · PBKDF2-HMAC-SHA256 (600,000 rounds) · Intent: store · Risk: low",
+        )
         self.show_password.deselect()
         self._toggle_password()
         self.password.set("")

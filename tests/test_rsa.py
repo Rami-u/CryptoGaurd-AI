@@ -40,6 +40,13 @@ class RsaTests(TestCase):
         self.assertEqual(rsa.rsa_decrypt_direct(blob, self.private, PASSPHRASE), maximum)
         with self.assertRaisesRegex(InvalidInputError, "190"):
             rsa.rsa_encrypt_direct(maximum + b"X", self.public)
+        for bad_blob in (b"short", b"x" * 300):
+            with self.subTest(length=len(bad_blob)), self.assertRaisesRegex(InvalidInputError, "256"):
+                rsa.rsa_decrypt_direct(bad_blob, self.private, PASSPHRASE)
+        with self.assertRaisesRegex(InvalidInputError, "non-empty"):
+            rsa.rsa_decrypt_direct(b"", self.private, PASSPHRASE)
+        with self.assertRaises(DecryptionError):
+            rsa.rsa_decrypt_direct(b"x" * rsa.WRAPPED_KEY_BYTES, self.private, PASSPHRASE)
 
     def test_T15_invalid_pem_and_passphrase(self) -> None:
         for pem in (b"garbage", self.public[:40], self.private):

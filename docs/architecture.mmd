@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph Presentation["Presentation Layer (gui/)"]
+        App["CryptoGuardApp (gui/app.py)<br/>Sidebar · Header · Status Bar · Theme"]
+        Dash["DashboardTab<br/>Risk Summary · Activity"]
+        Scan["SmartScanTab & FileScanTab<br/>Text / UTF-8 File Scan"]
+        CryptoTabs["AES · RSA · Hash/Sign · Classical<br/>Forms & OutputPanel"]
+        App --> Dash
+        App --> Scan
+        App --> CryptoTabs
+    end
+
+    subgraph Application["Application Layer (services/)"]
+        Ctrl["services/controller.py<br/>Input Validation · File Limits (50 MB)<br/>CryptoError Guard · Result Objects"]
+        Bg["services/background.py<br/>Daemon Worker Threads · Queue"]
+        Ctrl <--> Bg
+    end
+
+    subgraph Core["Core Layer (crypto/ & ai/)"]
+        CryptoCore["crypto/<br/>aes.py · rsa.py · hashing.py<br/>classical.py · toy_rsa.py · errors.py"]
+        Detector["ai/detector.py<br/>Rules + ML Fusion (≥ 0.60)"]
+        PwdModel["ai/password_model.py<br/>Rules + Password Classifier"]
+        Rec["ai/recommender.py<br/>Deterministic Policy + Warnings"]
+        Loader["ai/model_loader.py<br/>SHA-256 Gate + Thread-Safe Cache"]
+        Detector --> Loader
+        PwdModel --> Loader
+        Rec --> Detector
+    end
+
+    subgraph DataSecurity["Data & Security (Local Only — No Network)"]
+        Models["ai/models/<br/>detector_model.joblib<br/>password_model.joblib"]
+        Manifest["ai/models/MANIFEST.json<br/>SHA-256 Digests"]
+        LocalFiles["Local Files & Keys<br/>UTF-8 Text · Binary ≤ 50 MB · PEM<br/>Atomic Temp-File Save"]
+    end
+
+    Scan --> Ctrl
+    CryptoTabs --> Ctrl
+    Dash -.-> App
+    Ctrl --> CryptoCore
+    Ctrl --> Detector
+    Ctrl --> PwdModel
+    Ctrl --> Rec
+    Loader --> Manifest
+    Loader --> Models
+    Ctrl --> LocalFiles

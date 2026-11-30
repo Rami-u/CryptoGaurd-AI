@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
+from gui import theme
 from gui.widgets import OutputPanel, PayloadInput, PemInput
 from services import controller
 
@@ -28,48 +29,77 @@ class RsaTab(ctk.CTkFrame):
         fields = ctk.CTkFrame(self, fg_color="transparent")
         fields.grid(row=0, column=0, sticky="nsew", padx=(0, 16))
         fields.grid_columnconfigure(0, weight=1)
-        fields.grid_rowconfigure(1, weight=1)
-        ctk.CTkLabel(
-            fields, text="RSA wraps the AES key. AES-GCM handles the full message or file.",
-            anchor="w", justify="left", wraplength=400,
-        ).grid(row=0, sticky="ew", pady=(0, 6))
+        fields.grid_rowconfigure(0, weight=1)
+
+        # Encryption / Decryption section
         self.input = PayloadInput(fields, app, encrypted_text=True)
-        self.input.grid(row=1, sticky="nsew")
-        self.mode = ctk.CTkOptionMenu(fields, values=[_HYBRID, _DIRECT])
-        self.mode.grid(row=2, sticky="ew", pady=(8, 4))
+        self.input.grid(row=0, sticky="nsew")
 
-        self.public = PemInput(fields, app, "Public key")
-        self.public.grid(row=3, sticky="ew", pady=3)
-        self.private = PemInput(fields, app, "Private key")
-        self.private.grid(row=4, sticky="ew", pady=3)
-        ctk.CTkLabel(fields, text="Private-key passphrase (optional)", anchor="w").grid(row=5, sticky="ew")
-        self.passphrase_entry = ctk.CTkEntry(fields, textvariable=self.passphrase, show="*")
-        self.passphrase_entry.grid(row=6, sticky="ew")
-
-        key_actions = ctk.CTkFrame(fields, fg_color="transparent")
-        key_actions.grid(row=7, sticky="w", pady=(8, 3))
-        self.generate = ctk.CTkButton(key_actions, text="Generate key pair", width=125, command=self._generate)
-        self.generate.grid(row=0, column=0)
-        ctk.CTkButton(
-            key_actions, text="Export public", width=94, command=lambda: self._export(self.public),
-        ).grid(row=0, column=1, padx=6)
-        ctk.CTkButton(
-            key_actions, text="Export private", width=94, command=lambda: self._export(self.private),
-        ).grid(row=0, column=2)
+        mode_row = ctk.CTkFrame(fields, fg_color="transparent")
+        mode_row.grid(row=1, sticky="ew", pady=(8, 4))
+        mode_row.grid_columnconfigure(1, weight=1)
+        self.mode = ctk.CTkOptionMenu(mode_row, values=[_HYBRID, _DIRECT], command=self._mode_changed, width=170)
+        self.mode.grid(row=0, column=0, sticky="w", padx=(0, 10))
+        self.mode_note = ctk.CTkLabel(
+            mode_row, text="RSA-OAEP wraps a random 256-bit AES-GCM key (up to 50 MB).",
+            anchor="w", justify="left", wraplength=250, font=theme.font_small(), text_color=theme.TEXT_MUTED,
+        )
+        self.mode_note.grid(row=0, column=1, sticky="ew")
 
         actions = ctk.CTkFrame(fields, fg_color="transparent")
-        actions.grid(row=8, sticky="w", pady=(4, 0))
-        self.encrypt = ctk.CTkButton(actions, text="Encrypt", width=100, command=lambda: self._process(False))
+        actions.grid(row=2, sticky="w", pady=(4, 10))
+        self.encrypt = theme.primary_button(actions, "Encrypt", lambda: self._process(False), width=102)
         self.encrypt.grid(row=0, column=0, padx=(0, 8))
-        self.decrypt = ctk.CTkButton(actions, text="Decrypt", width=100, command=lambda: self._process(True))
+        self.decrypt = theme.secondary_button(actions, "Decrypt", lambda: self._process(True), width=102)
         self.decrypt.grid(row=0, column=1)
-        self.lesson = ctk.CTkButton(actions, text="Learn RSA math", width=126, command=self._learn)
+        self.lesson = theme.secondary_button(actions, "Learn RSA math", self._learn, width=132)
         self.lesson.grid(row=0, column=2, padx=(8, 0))
+
+        # Key Management section (visually separated card)
+        key_card = theme.create_card(fields)
+        key_card.grid(row=3, sticky="ew")
+        key_card.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(
+            key_card, text="RSA-2048 Key Management", anchor="w", font=theme.font_section(), text_color=theme.TEXT_PRIMARY,
+        ).grid(row=0, sticky="w", padx=12, pady=(10, 4))
+
+        self.public = PemInput(key_card, app, "Public key (safe to share — encrypt)")
+        self.public.grid(row=1, sticky="ew", padx=12, pady=3)
+        self.private = PemInput(
+            key_card, app, "Private key (secret — protected)", protected=True,
+        )
+        self.private.grid(row=2, sticky="ew", padx=12, pady=3)
+        ctk.CTkLabel(
+            key_card, text="Private-key passphrase (optional)", anchor="w", font=theme.font_small(),
+        ).grid(row=3, sticky="ew", padx=12, pady=(2, 0))
+        self.passphrase_entry = ctk.CTkEntry(
+            key_card, textvariable=self.passphrase, show="*", **theme.entry_kwargs(),
+        )
+        self.passphrase_entry.grid(row=4, sticky="ew", padx=12, pady=(2, 6))
+
+        key_actions = ctk.CTkFrame(key_card, fg_color="transparent")
+        key_actions.grid(row=5, sticky="w", padx=12, pady=(2, 12))
+        self.generate = theme.primary_button(key_actions, "Generate key pair", self._generate, width=134)
+        self.generate.grid(row=0, column=0)
+        theme.secondary_button(
+            key_actions, "Export public", lambda: self._export(self.public), width=104,
+        ).grid(row=0, column=1, padx=8)
+        theme.secondary_button(
+            key_actions, "Export private", lambda: self._export(self.private), width=104,
+        ).grid(row=0, column=2)
+
         self.output = OutputPanel(self, app, self._load, self._clear)
         self.output.grid(row=0, column=1, sticky="nsew")
 
+    def _mode_changed(self, selection: str) -> None:
+        if selection == _DIRECT:
+            self.mode_note.configure(text="Direct RSA-OAEP without AES (max 190 bytes, educational demo).")
+        else:
+            self.mode_note.configure(text="RSA-OAEP wraps a random 256-bit AES-GCM key (up to 50 MB).")
+
     def apply_text(self, text: str, algorithm: str, risk: str, intent: str) -> None:
         self.mode.set(_HYBRID)
+        self._mode_changed(_HYBRID)
         self.input.set_input(text)
         self.output.set_output(None)
 
