@@ -8,6 +8,9 @@ pytest-cache-files-*/
 *.egg-info/
 dist/
 build/
+node_modules/
+.npm-cache/
+*.tsbuildinfo
 
 # Secrets
 .env

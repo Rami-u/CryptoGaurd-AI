@@ -2,6 +2,7 @@
 Keep file limits, text encoding and background work out of the GUI.
 """
 import base64
+import csv
 from dataclasses import dataclass, field
 from pathlib import Path
 from queue import Queue
@@ -18,6 +19,7 @@ from services.background import start_worker
 # Encrypted files need space for the format header and authentication tag.
 _MAX_OVERHEAD = max(aes.PACKAGE_OVERHEAD, rsa.HYBRID_OVERHEAD)
 _AI_DISABLED = "AI features disabled: the password strength model is unavailable."
+_BENCHMARK_PATH = Path(__file__).resolve().parents[1] / "docs" / "benchmarks.csv"
 
 
 @dataclass(frozen=True)
@@ -197,6 +199,17 @@ def transform_classical(text: str, algorithm: str, key: str, decrypt: bool = Fal
     return _perform(transform, "Classical cipher complete.")
 
 
+def trace_classical(text: str, algorithm: str, key: str, decrypt: bool = False) -> Result:
+    def trace() -> classical.ClassicalTrace:
+        if algorithm == "Caesar":
+            return classical.trace_caesar(text, _shift(key), decrypt)
+        if algorithm == "Vigenere":
+            return classical.trace_vigenere(text, key, decrypt)
+        raise InvalidInputError("Choose Caesar or Vigenere")
+
+    return _perform(trace, "Classical cipher complete.")
+
+
 def break_caesar(text: str) -> Result:
     return _perform(lambda: classical.caesar_break(text), "Ranked all Caesar shifts.")
 
@@ -299,3 +312,52 @@ def verify_integrity(
         return Result("error", "Integrity check did not match.", False)
 
     return _guard(verify)
+
+
+def desktop_limits() -> dict[str, int]:
+    """Send the engine's parameter limits to the desktop controls."""
+    return {
+        "caesar_shift": classical.MAX_SHIFT,
+        "rsa_bits": rsa.RSA_BITS,
+        "direct_bytes": rsa.DIRECT_MAX_BYTES,
+        "pbkdf2_iterations": aes.PBKDF2_ITERATIONS,
+    }
+
+
+def encryption_details(value: bytes | str, algorithm: str, decrypt: bool, direct: bool = False) -> dict[str, Any]:
+    """Describe the package associated with a successful encryption or decryption."""
+    if isinstance(value, bytes):
+        size = len(value)
+    elif decrypt:
+        size = len(value.encode("utf-8"))
+    else:
+        # Count the bytes in our Base64 output without copying or decoding the ciphertext.
+        padding = int(value.endswith("=")) + int(value.endswith("=="))
+        size = len(value) // 4 * 3 - padding
+    if direct:
+        fields = [("OAEP ciphertext", rsa.WRAPPED_KEY_BYTES if decrypt else size)]
+        name = "RSA-OAEP"
+    else:
+        password_based = algorithm == "aes"
+        version, header = (aes.VERSION, ("Salt", aes.SALT_BYTES)) if password_based else (
+            rsa.VERSION, ("Wrapped AES key", rsa.WRAPPED_KEY_BYTES)
+        )
+        overhead = aes.PACKAGE_OVERHEAD if password_based else rsa.HYBRID_OVERHEAD
+        fields = [
+            (f"Version {version[0]}", len(version)), header, ("Nonce", aes.NONCE_BYTES),
+            ("Ciphertext", size if decrypt else size - overhead), ("Authentication tag", aes.TAG_BYTES),
+        ]
+        name = "AES-256-GCM" if password_based else "RSA-OAEP + AES-GCM"
+    return {"name": name, "fields": [{"label": label, "bytes": length} for label, length in fields]}
+
+
+def read_benchmarks() -> Result:
+    """Read the recorded T29 measurements used by the desktop comparison."""
+    def read() -> list[dict[str, Any]]:
+        with _BENCHMARK_PATH.open(encoding="utf-8", newline="") as file:
+            return [
+                {**row, "median_ms": float(row["median_ms"]) if row["median_ms"] else None, "trials": int(row["trials"])}
+                for row in csv.DictReader(file)
+            ]
+
+    return _perform(read, "Recorded benchmarks loaded.")

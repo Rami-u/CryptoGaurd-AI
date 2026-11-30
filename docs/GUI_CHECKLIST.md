@@ -20,3 +20,17 @@ Open the app with `python main.py` after installing the requirements. Use dispos
 - [ ] **Fixed demo** follows all six steps in [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
 
 Tester and date _______________________
+
+## Additional checks for the modern desktop
+
+Use the commands in the [README](../README.md) to start `desktop.py`. Repeat the applicable workflows above in the modern workspaces.
+
+- [ ] Run the Vite development window and verify that a frontend edit appears through hot reload.
+- [ ] Launch the embedded production build with Vite stopped. Switch themes and collapse the sidebar. Resize to 1000 × 700 and check the status bar and keyboard focus.
+- [ ] Step through Caesar and Vigenere. Play, pause, reset, scrub and change speed. Check the displayed cipher output and the selected Vigenere cell.
+- [ ] Open and dismiss the RSA key and worksheet dialogs. Test keyboard controls in a dropdown and check that focus returns to the opening control.
+- [ ] Use native dialogs to load a local file and save it after encryption and decryption. Check copied text in a disposable local editor.
+- [ ] Change the benchmark input size and select a result. Compare the shown median and measurement details with `docs/benchmarks.csv`.
+- [ ] Launch `CryptoGuardAI.exe` offline on a Windows machine with the required system runtimes. Verify both models load and repeat the fixed demo.
+
+Tester and date _______________________
