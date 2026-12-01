@@ -142,53 +142,53 @@ export function Classical({ ready, limits, report, active }: PageProps & { activ
   return <>
     <PageTitle title="Classical ciphers" description="Watch Caesar shifts and Vigenère key letters transform a message." />
     <div className="workspace-grid classical-grid">
-      <div className="panel-stack">
-        <Panel title="Message" icon={FileText} tools={<Button size="compact" variant="quiet" disabled={!ready || task.busy} onClick={() => {
-          void task.run(() => request('loadText', { kind: 'text' }), 'Loading text…', (load) => {
-            if (load.data !== null) { changed(); setText(load.data) }
-          })
-        }}><FolderOpen size={15} /> Load text</Button>}>
-          <div className="field-stack">
-            <div className="toolbar">
-              <SelectBox label="Classical cipher" value={algorithm} choices={[...algorithms]} disabled={task.busy} change={(next) => {
-                if (next !== algorithm) { changed(); setAlgorithm(next); setKey('') }
-              }} />
-              <ToggleGroup label="Cipher direction" value={direction} choices={[...directions]} disabled={task.busy} change={(next) => {
-                if (next !== direction) { changed(); setDirection(next) }
-              }} />
-            </div>
-            <Editor label="Classical input" placeholder="Enter a message to see the cipher in action…" value={text} disabled={task.busy}
-              onChange={(event) => { changed(); setText(event.target.value) }} />
-            <label className="field"><span>{fromCaesar ? 'Shift' : 'Vigenère key'}</span><input className="input" value={key}
-              placeholder={fromCaesar ? `1–${limits?.caesar_shift ?? '…'}` : 'Letters A–Z'} disabled={task.busy} spellCheck={false}
-              onChange={(event) => { changed(); setKey(event.target.value) }} /></label>
-            {fromCaesar && limits && <input type="range" aria-label="Caesar shift" min={1} max={limits.caesar_shift}
-              value={Number(key) || 1} disabled={task.busy} onChange={(event) => { changed(); setKey(event.target.value) }} />}
-            <div className="action-row">
-              <Button variant="primary" onClick={transform} disabled={!ready || task.busy}><ActionIcon icon={ArrowRight} busy={task.busy} />{decrypt ? 'Decrypt' : 'Encrypt'}</Button>
-              {fromCaesar && <Button onClick={rank} disabled={!ready || task.busy}><ScanSearch size={15} /> Break it</Button>}
-              <Button variant="quiet" onClick={() => { changed(); setText(''); setKey(''); report({ status: 'ok', message: 'Classical inputs cleared.' }) }}>
-                <Trash2 size={15} /> Clear
-              </Button>
-            </div>
-            <p className="inline-warning"><TriangleAlert size={15} /> Educational only. These ciphers are insecure.</p>
+      <Panel title="Message" icon={FileText} tools={<Button size="compact" variant="quiet" disabled={!ready || task.busy} onClick={() => {
+        void task.run(() => request('loadText', { kind: 'text' }), 'Loading text…', (load) => {
+          if (load.data !== null) { changed(); setText(load.data) }
+        })
+      }}><FolderOpen size={15} /> Load text</Button>}>
+        <div className="field-stack">
+          <div className="toolbar">
+            <SelectBox label="Classical cipher" value={algorithm} choices={[...algorithms]} disabled={task.busy} change={(next) => {
+              if (next !== algorithm) { changed(); setAlgorithm(next); setKey('') }
+            }} />
+            <ToggleGroup label="Cipher direction" value={direction} choices={[...directions]} disabled={task.busy} change={(next) => {
+              if (next !== direction) { changed(); setDirection(next) }
+            }} />
           </div>
+          <Editor label="Classical input" placeholder="Enter a message to see the cipher in action…" value={text} disabled={task.busy}
+            onChange={(event) => { changed(); setText(event.target.value) }} />
+          <label className="field"><span>{fromCaesar ? 'Shift' : 'Vigenère key'}</span><input className="input" value={key}
+            placeholder={fromCaesar ? `1–${limits?.caesar_shift ?? '…'}` : 'Letters A–Z'} disabled={task.busy} spellCheck={false}
+            onChange={(event) => { changed(); setKey(event.target.value) }} /></label>
+          {fromCaesar && limits && <input type="range" aria-label="Caesar shift" min={1} max={limits.caesar_shift}
+            value={Number(key) || 1} disabled={task.busy} onChange={(event) => { changed(); setKey(event.target.value) }} />}
+          <div className="action-row">
+            <Button variant="primary" onClick={transform} disabled={!ready || task.busy}><ActionIcon icon={ArrowRight} busy={task.busy} />{decrypt ? 'Decrypt' : 'Encrypt'}</Button>
+            {fromCaesar && <Button onClick={rank} disabled={!ready || task.busy}><ScanSearch size={15} /> Break it</Button>}
+            <Button variant="quiet" onClick={() => { changed(); setText(''); setKey(''); report({ status: 'ok', message: 'Classical inputs cleared.' }) }}>
+              <Trash2 size={15} /> Clear
+            </Button>
+          </div>
+          <p className="inline-warning"><TriangleAlert size={15} /> Educational only. These ciphers are insecure.</p>
+        </div>
+      </Panel>
+      <div className="panel-stack">
+        <Panel title={candidates ? 'Ranked shifts' : 'Cipher playback'} icon={Binary} className="visual-panel">
+          {candidates ? <>
+            <p className="muted">Select a candidate to inspect its decoded text. The score measures resemblance to English.</p>
+            <ol className="rank-list">
+              {candidates.map(([shift, , score], index) => <li key={shift}><button type="button" aria-pressed={candidateIndex === index}
+                onClick={() => setCandidateIndex(index)}>
+                <span>Shift {shift}</span><span className="rank-track"><motion.span initial={{ width: 0 }} animate={{ width: `${score / maxScore * 100}%` }} /></span>
+                <span>{score.toFixed(4)}</span>
+              </button></li>)}
+            </ol>
+          </> : trace ? <TracePlayer trace={trace} algorithm={algorithm} decrypt={decrypt} active={active} /> :
+            <EmptyState icon={Binary} title="See the letters move">Enter a message and key to reveal the alphabet mapping. Run the cipher to replay longer inputs.</EmptyState>}
         </Panel>
         <OutputPanel text={result} task={task} />
       </div>
-      <Panel title={candidates ? 'Ranked shifts' : 'Cipher playback'} icon={Binary} className="visual-panel">
-        {candidates ? <>
-          <p className="muted">Select a candidate to inspect its decoded text. The score measures resemblance to English.</p>
-          <ol className="rank-list">
-            {candidates.map(([shift, , score], index) => <li key={shift}><button type="button" aria-pressed={candidateIndex === index}
-              onClick={() => setCandidateIndex(index)}>
-              <span>Shift {shift}</span><span className="rank-track"><motion.span initial={{ width: 0 }} animate={{ width: `${score / maxScore * 100}%` }} /></span>
-              <span>{score.toFixed(4)}</span>
-            </button></li>)}
-          </ol>
-        </> : trace ? <TracePlayer trace={trace} algorithm={algorithm} decrypt={decrypt} active={active} /> :
-          <EmptyState icon={Binary} title="See the letters move">Enter a message and key to reveal the alphabet mapping. Run the cipher to replay longer inputs.</EmptyState>}
-      </Panel>
     </div>
   </>
 }

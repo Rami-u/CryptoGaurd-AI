@@ -95,7 +95,7 @@ export function SmartScan({ ready, report, apply }: PageProps & { apply: (transf
   return <>
     <PageTitle title="Smart Scan" description="Find sensitive details and choose how to protect your text." />
     <div className="workspace-grid scan-grid">
-      <Panel title="Text to scan" icon={FileText} tools={<Button size="compact" variant="quiet" onClick={load} disabled={!ready || task.busy}>
+      <Panel title="Text to scan" icon={FileText} className="scan-input-panel" tools={<Button size="compact" variant="quiet" onClick={load} disabled={!ready || task.busy}>
         <FolderOpen size={15} /> Load text
       </Button>}>
         <Editor ref={editor} label="Text to scan" className="scan-editor" placeholder="Paste a message or open a local text file…"
@@ -108,7 +108,7 @@ export function SmartScan({ ready, report, apply }: PageProps & { apply: (transf
         </div>
       </Panel>
       <div className="panel-stack">
-        <Panel title="Findings" icon={ScanLine} tools={risks && <span className="risk-badge" data-risk={risks.level}>{risks.level} risk</span>}>
+        <Panel title="Findings" icon={ScanLine} className="scan-findings" tools={risks && <span className="risk-badge" data-risk={risks.level}>{risks.level} risk</span>}>
           {risks ? <>
             <ul className="findings">
               {risks.findings.map((item, index) => <li key={`${item.kind}-${item.start}-${item.end}`}>
@@ -128,7 +128,9 @@ export function SmartScan({ ready, report, apply }: PageProps & { apply: (transf
               })}</div>
               {risks.findings.length > 0 && <p>{risks.reasons.join(' · ')}</p>}
             </details>}
-          </> : <EmptyState icon={ScanLine} title="Ready to scan">Analyze your text to see highlighted findings and a risk level.</EmptyState>}
+          </> : <EmptyState icon={ScanLine} title={task.busy ? 'Working…' : 'Ready to scan'} busy={task.busy}>
+            {task.busy ? 'Waiting for the local engine.' : 'Analyze your text to see highlighted findings and a risk level.'}
+          </EmptyState>}
         </Panel>
         <Panel title="Recommendation" icon={ShieldCheck} className="recommendation-panel">
           <div className="toolbar intent-controls">

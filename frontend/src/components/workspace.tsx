@@ -11,28 +11,43 @@ import {
 import type { Task } from '../task'
 import { Button, ToggleGroup, cn } from './ui'
 
+const headingMotion = { active: { opacity: 1, y: 0 }, inactive: { opacity: 0, y: 6 } }
+const headingGroup = { active: { transition: { staggerChildren: 0.045 } } }
+
 export function PageTitle({ title, description, tools }: { title: string; description: string; tools?: ReactNode }) {
-  return <header className="page-title"><div><h1>{title}</h1><p>{description}</p></div>{tools}</header>
+  return <header className="page-title">
+    <motion.div variants={headingGroup}>
+      <motion.h1 variants={headingMotion}>{title}</motion.h1>
+      <motion.p variants={headingMotion}>{description}</motion.p>
+    </motion.div>
+    {tools}
+  </header>
 }
 
-export function Panel({ title, icon: Icon, tools, children, className }: {
-  title: string; icon?: LucideIcon; tools?: ReactNode; children: ReactNode; className?: string
+export function Panel({ title, icon: Icon, tools, children, className, reveal }: {
+  title: string; icon?: LucideIcon; tools?: ReactNode; children: ReactNode; className?: string; reveal?: boolean
 }) {
   return (
-    <section className={cn('panel', className)}>
+    <motion.section className={cn('panel', className)} initial={reveal ? { opacity: 0.72, y: 8 } : false}
+      whileInView={reveal ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.12 }}>
       <div className="panel-header">
         <h2>{Icon && <Icon size={17} aria-hidden="true" />}{title}</h2>
         {tools && <div className="action-row">{tools}</div>}
       </div>
       {children}
-    </section>
+    </motion.section>
   )
 }
 
-export function EmptyState({ icon: Icon = ShieldCheck, title, children }: {
-  icon?: LucideIcon; title: string; children: ReactNode
+export function EmptyState({ icon: Icon = ShieldCheck, title, children, busy = false }: {
+  icon?: LucideIcon; title: string; children: ReactNode; busy?: boolean
 }) {
-  return <div className="empty-state"><div className="empty-icon"><Icon size={26} /></div><h3>{title}</h3><p>{children}</p></div>
+  return <div className="empty-state" data-busy={busy}>
+    <div className="empty-art" aria-hidden="true"><div className="empty-icon">
+      {busy ? <LoaderCircle size={25} className="spinner" /> : <Icon size={25} />}
+    </div></div>
+    <h3>{title}</h3><p>{children}</p>
+  </div>
 }
 
 export function Editor({ label, className, ...props }: ComponentProps<'textarea'> & { label: string }) {
@@ -118,7 +133,9 @@ export function OutputPanel({ text, file, kind = 'text', task, note, reuse }: {
       {text !== null && <Editor label="Output text" className="output-editor" value={text} readOnly />}
       {file && <div className="file-picker ready-file"><CheckCircle2 size={26} /><div><strong>Output file ready</strong>
         <span>{file.bytes.toLocaleString()} bytes · Save to a location you choose</span></div></div>}
-      {!hasOutput && <EmptyState icon={ArrowUpFromLine} title="Output appears here">Run an operation to view or save its result.</EmptyState>}
+      {!hasOutput && <EmptyState icon={ArrowUpFromLine} title={task.busy ? 'Working…' : 'Output appears here'} busy={task.busy}>
+        {task.busy ? 'Waiting for the local engine.' : 'Run an operation to view or save its result.'}
+      </EmptyState>}
       {hasOutput && (note || reuse) && <div className="output-footer">
         {note && <p>{note}</p>}
         {reuse && <Button size="compact" variant="quiet" disabled={task.busy} onClick={reuse}>Use as input</Button>}
@@ -155,7 +172,7 @@ export function PackageView({ details, decrypt }: { details: PackageDetails; dec
   const [selected, setSelected] = useState(0)
   const field = details.fields[selected] ?? details.fields[0]
   const bytes = details.fields.reduce((sum, item) => sum + item.bytes, 0)
-  return <Panel title={decrypt ? 'Received package' : 'Encrypted package'} icon={ShieldCheck}>
+  return <Panel title={decrypt ? 'Received package' : 'Encrypted package'} icon={ShieldCheck} className="package-panel" reveal>
     <div className="toolbar package-meta"><strong>{details.name}</strong><span>{bytes.toLocaleString()} bytes</span></div>
     <div role="group" aria-label="Package fields" className="package-fields">
       {details.fields.map((item, index) => <motion.button key={item.label} type="button" aria-pressed={item === field}

@@ -45,7 +45,7 @@ export function Benchmarks({ ready, report, active }: PageProps & { active: bool
           Select an input size when the measurements are available.
         </EmptyState>}
       </Panel>
-      <Panel title="Measurement details" icon={Timer}>
+      <Panel title="Measurement details" icon={Timer} className="measurement-panel" reveal>
         {current && <dl className="measurement">
           <dt>Operation</dt><dd>{current.operation}</dd><dt>Input size</dt><dd>{current.size}</dd>
           <dt>Samples</dt><dd>{current.trials}</dd><dt>Python</dt><dd>{current.python}</dd><dt>CPU</dt><dd>{current.cpu}</dd>

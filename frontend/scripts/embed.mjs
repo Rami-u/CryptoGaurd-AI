@@ -18,7 +18,8 @@ const script = (await readFile(new URL(scriptMatch[1], index), 'utf8'))
   .replace(/\r\n?/g, '\n').replace(/<\/script/gi, '<\\/script')
 const css = (await readFile(new URL(styleMatch[1], index), 'utf8')).replace(/<\/style/gi, '<\\/style')
 const hash = createHash('sha256').update(script).digest('base64')
-const policy = `default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`
+// PyWebView 6 resolves bridge promises through evaluate_js. The hash still pins the embedded script.
+const policy = `default-src 'none'; script-src 'sha256-${hash}' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`
 
 html = html.replace(scriptTag, () => `<script type="module">${script}</script>`)
 html = html.replace(styleTag, () => `<style>${css}</style>`)

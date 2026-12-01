@@ -3,7 +3,7 @@ import * as Select from '@radix-ui/react-select'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
 import { Check, ChevronDown, ChevronUp, X } from 'lucide-react'
-import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 
 // Locally styled shadcn/ui primitives. Radix manages keyboard navigation and dialog focus.
@@ -25,11 +25,18 @@ export function Button({ variant, size, className, type = 'button', ...props }: 
 
 type Choice<T extends string> = { value: T; label: string }
 
+export const WorkspaceActivity = createContext(true)
+
 export function SelectBox<T extends string>({ label, value, choices, change, disabled }: {
   label: string; value: T; choices: Choice<T>[]; change: (value: T) => void; disabled?: boolean
 }) {
+  const active = useContext(WorkspaceActivity)
+  const [open, setOpen] = useState(false)
+  useEffect(() => { if (!active) setOpen(false) }, [active])
+
   return (
-    <Select.Root value={value} onValueChange={(next) => change(next as T)} disabled={disabled}>
+    <Select.Root value={value} onValueChange={(next) => change(next as T)} disabled={disabled}
+      open={active && open} onOpenChange={setOpen}>
       <Select.Trigger className="select-trigger" aria-label={label}>
         <Select.Value />
         <Select.Icon asChild><ChevronDown size={15} /></Select.Icon>
@@ -70,15 +77,19 @@ export function ToggleGroup<T extends string>({ label, value, choices, change, d
 export function Modal({ open, change, title, description, children }: {
   open: boolean; change: (open: boolean) => void; title: string; description: string; children: ReactNode
 }) {
+  const active = useContext(WorkspaceActivity)
   const opener = useRef<HTMLElement | null>(null)
+  useEffect(() => { if (!active && open) change(false) }, [active, change, open])
+
   return (
-    <Dialog.Root open={open} onOpenChange={change}>
+    <Dialog.Root open={active && open} onOpenChange={change}>
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay" />
         <Dialog.Content className="modal-content" onOpenAutoFocus={() => {
           opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
         }} onCloseAutoFocus={(event) => {
-          if (opener.current?.isConnected) { event.preventDefault(); opener.current.focus() }
+          if (!active || opener.current?.closest('[inert]')) event.preventDefault()
+          else if (opener.current?.isConnected) { event.preventDefault(); opener.current.focus() }
         }}>
           <header className="modal-header">
             <div>
