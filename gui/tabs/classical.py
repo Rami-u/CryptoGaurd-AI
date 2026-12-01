@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
+from gui import theme
 from gui.widgets import OutputPanel, get_text, set_text
 from services import controller
 
@@ -22,22 +23,28 @@ class ClassicalTab(ctk.CTkFrame):
         fields.grid(row=0, column=0, sticky="nsew", padx=(0, 16))
         fields.grid_columnconfigure(0, weight=1)
         fields.grid_rowconfigure(2, weight=1)
-        ctk.CTkLabel(fields, text="Educational only, not secure", anchor="w").grid(row=0, sticky="ew")
-        ctk.CTkLabel(fields, text="Text", anchor="w").grid(row=1, sticky="ew")
-        self.input = ctk.CTkTextbox(fields, wrap="word", undo=False)
+        ctk.CTkLabel(
+            fields, text="Educational only, not secure", anchor="w",
+            font=theme.font_badge(), fg_color=theme.STATUS_STYLE["warning"][1],
+            text_color=theme.STATUS_STYLE["warning"][2], corner_radius=6, padx=10, height=26,
+        ).grid(row=0, sticky="w", pady=(0, 6))
+        ctk.CTkLabel(fields, text="Text", anchor="w", font=theme.font_section()).grid(row=1, sticky="ew")
+        self.input = ctk.CTkTextbox(
+            fields, wrap="word", undo=False, font=theme.font_body(), **theme.textbox_kwargs(),
+        )
         self.input.grid(row=2, sticky="nsew", pady=(4, 10))
         self.algorithm = ctk.CTkOptionMenu(fields, values=["Caesar", "Vigenere"], command=self._select)
         self.algorithm.grid(row=3, sticky="ew", pady=4)
-        self.key = ctk.CTkEntry(fields, placeholder_text="Shift (1–25)")
+        self.key = ctk.CTkEntry(fields, placeholder_text="Shift (1–25)", **theme.entry_kwargs())
         self.key.grid(row=4, sticky="ew", pady=4)
 
         actions = ctk.CTkFrame(fields, fg_color="transparent")
-        actions.grid(row=5, sticky="w", pady=(6, 0))
-        encrypt = ctk.CTkButton(actions, text="Encrypt", width=95, command=lambda: self._run(encrypt))
+        actions.grid(row=5, sticky="w", pady=(8, 0))
+        encrypt = theme.primary_button(actions, "Encrypt", lambda: self._run(encrypt), width=98)
         encrypt.grid(row=0, column=0)
-        decrypt = ctk.CTkButton(actions, text="Decrypt", width=95, command=lambda: self._run(decrypt, decrypt=True))
+        decrypt = theme.secondary_button(actions, "Decrypt", lambda: self._run(decrypt, decrypt=True), width=98)
         decrypt.grid(row=0, column=1, padx=8)
-        self.break_button = ctk.CTkButton(actions, text="Break it", width=95, command=self._break)
+        self.break_button = theme.secondary_button(actions, "Break it", self._break, width=98)
         self.break_button.grid(row=0, column=2)
         self.output = OutputPanel(self, app, self._load, self._clear)
         self.output.grid(row=0, column=1, sticky="nsew")

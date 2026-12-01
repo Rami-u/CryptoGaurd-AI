@@ -66,3 +66,30 @@ class ControllerTests(TestCase):
         self.assertEqual(controller.verify_integrity("sha-256", "correct", expected).status, "ok")
         wrong = controller.verify_integrity("sha-256", "modified", expected)
         self.assertEqual((wrong.status, wrong.data), ("error", False))
+
+    def test_rsa_text_decrypt_rejects_binary_payload_clearly(self) -> None:
+        import base64
+        with patch("services.controller.rsa.hybrid_decrypt", return_value=b"\xff\xfe\x00"):
+            res = controller.decrypt_rsa(base64.b64encode(b"x" * 300).decode("ascii"), "pem")
+        self.assertEqual(res.status, "error")
+        self.assertIn("UTF-8", res.message)
+
+    def test_file_mode_hmac_and_rsa_pss_round_trip(self) -> None:
+        with NamedTemporaryFile(dir=".", delete=False) as file:
+            path = Path(file.name)
+            file.write(b"file integrity test payload")
+        self.addCleanup(path.unlink)
+        tag = controller.compute_integrity("hmac-sha256", "", key="shared-secret", path=str(path))
+        self.assertEqual(tag.status, "ok")
+        self.assertTrue(controller.verify_integrity("hmac-sha256", "", tag.data, key="shared-secret", path=str(path)).data)
+        self.assertFalse(controller.verify_integrity("hmac-sha256", "", tag.data, key="wrong-secret", path=str(path)).data)
+
+    def test_T14_direct_rsa_decrypt_controller_errors(self) -> None:
+        import base64
+        self.assertEqual(controller.decrypt_rsa("", "pem", direct=True).status, "error")
+        for token in ("not-base64!", base64.b64encode(b"short").decode("ascii")):
+            result = controller.decrypt_rsa(token, "pem", direct=True)
+            self.assertEqual(
+                (result.status, result.message, result.data),
+                ("error", "Decryption failed: wrong key or the data was modified", None),
+            )

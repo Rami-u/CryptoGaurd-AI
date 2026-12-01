@@ -3,7 +3,7 @@ Use small risk reports so the policy can be tested independently.
 """
 from unittest import TestCase
 
-from ai.detector import RiskReport
+from ai.detector import Finding, RiskReport
 from ai.recommender import recommend
 from crypto.errors import InvalidInputError
 
@@ -42,3 +42,23 @@ class RecommenderTests(TestCase):
                 recommend(report, intent, goal)
         with self.assertRaisesRegex(InvalidInputError, "Risk"):
             recommend(RiskReport("urgent", [], None, {}, []), "store")
+        with self.assertRaisesRegex(InvalidInputError, "Risk"):
+            recommend("not-a-report", "store")  # type: ignore[arg-type]
+
+    def test_context_warnings_for_findings_borderline_ml_and_verify(self) -> None:
+        findings = [
+            Finding("credit_card", 0, 16, "high", "Valid credit card number"),
+            Finding("email", 20, 36, "medium", "Email address"),
+        ]
+        verify_rec = recommend(RiskReport("high", findings, "high", {}, []), "verify", "author")
+        self.assertTrue(any("credit card, email" in w for w in verify_rec.warnings))
+        self.assertTrue(any("does not encrypt" in w for w in verify_rec.warnings))
+
+        borderline = recommend(RiskReport("low", [], "high", {"high": 0.55, "low": 0.45}, []), "send")
+        self.assertEqual(borderline.algorithm, "none")
+        self.assertTrue(any("below the confidence threshold" in w for w in borderline.warnings))
+
+        self.assertEqual(
+            recommend(RiskReport("medium", findings, None, {}, []), "store"),
+            recommend(RiskReport("medium", findings, None, {}, []), "store"),
+        )

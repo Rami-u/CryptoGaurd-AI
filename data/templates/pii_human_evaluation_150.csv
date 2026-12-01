@@ -1,0 +1,151 @@
+example_id,text,expected_pii_category,expected_entity_span,binary_pii_label,annotator_id,reviewer_agreement,annotation_status,notes
+PII-001,The synthetic profile for Lina Haddad was archived for review.,name,26:37,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-002,The synthetic profile for Omar Nabil was archived for review.,name,26:36,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-003,The synthetic profile for Dr. Samira Farouk was archived for review.,name,26:43,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-004,The synthetic profile for Karim Youssef was archived for review.,name,26:39,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-005,The synthetic profile for Mariam El-Sayed was archived for review.,name,26:41,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-006,The synthetic profile for Tarek Mansour was archived for review.,name,26:39,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-007,The synthetic profile for Nour Abdelrahman was archived for review.,name,26:42,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-008,The synthetic profile for Salma Ibrahim was archived for review.,name,26:39,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-009,The synthetic profile for Youssef Kamal was archived for review.,name,26:39,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-010,The synthetic profile for Hana Mostafa was archived for review.,name,26:38,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-011,The synthetic profile for Ziad Adel was archived for review.,name,26:35,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-012,The synthetic profile for Dina Sherif was archived for review.,name,26:37,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic name
+PII-013,Please send the test confirmation to billing@example.test before noon.,email,37:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-014,Please send the test confirmation to maya.chen@example.org before noon.,email,37:58,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-015,Please send the test confirmation to support-team@example.net before noon.,email,37:61,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-016,Please send the test confirmation to qa+alerts@example.test before noon.,email,37:59,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-017,Please send the test confirmation to noor_ali@example.org before noon.,email,37:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-018,Please send the test confirmation to dev.null@example.net before noon.,email,37:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-019,Please send the test confirmation to archive@example.test before noon.,email,37:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-020,Please send the test confirmation to r.salem@example.org before noon.,email,37:56,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-021,Please send the test confirmation to helpdesk@example.net before noon.,email,37:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-022,Please send the test confirmation to test.user42@example.test before noon.,email,37:61,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-023,Please send the test confirmation to ops.team@sub.example.org before noon.,email,37:61,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-024,Please send the test confirmation to info+demo@example.com before noon.,email,37:58,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic email
+PII-025,"For the simulation, call the international test desk at +1 202-555-0147.",international_phone,56:71,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-026,"For the simulation, call the international test desk at (202) 555-0126.",international_phone,56:70,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-027,"For the simulation, call the international test desk at 202.555.0199.",international_phone,56:68,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-028,"For the simulation, call the international test desk at +44 20 7946 0958.",international_phone,56:72,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-029,"For the simulation, call the international test desk at +33 1 42 68 55 00.",international_phone,56:73,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-030,"For the simulation, call the international test desk at +49 30 901820.",international_phone,56:69,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-031,"For the simulation, call the international test desk at +1-415-555-0182.",international_phone,56:71,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-032,"For the simulation, call the international test desk at +61 2 5550 1234.",international_phone,56:71,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-033,"For the simulation, call the international test desk at +81 3-5550-1920.",international_phone,56:71,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-034,"For the simulation, call the international test desk at +34 91 555 0192.",international_phone,56:71,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-035,"For the simulation, call the international test desk at +1 646-555-0111.",international_phone,56:71,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-036,"For the simulation, call the international test desk at +44 161 496 0199.",international_phone,56:72,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic international phone
+PII-037,Reach the fictional local courier on 01012345678 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-038,Reach the fictional local courier on 01198765432 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-039,Reach the fictional local courier on 01234567890 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-040,Reach the fictional local courier on 01555667788 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-041,Reach the fictional local courier on +20 1012345678 upon arrival.,egyptian_phone,37:51,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-042,Reach the fictional local courier on +201122334455 upon arrival.,egyptian_phone,37:50,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-043,Reach the fictional local courier on +20 1299887766 upon arrival.,egyptian_phone,37:51,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-044,Reach the fictional local courier on 01099887766 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-045,Reach the fictional local courier on 01144556677 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-046,Reach the fictional local courier on 01277665544 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-047,Reach the fictional local courier on 01511223344 upon arrival.,egyptian_phone,37:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-048,Reach the fictional local courier on +20 1588776655 upon arrival.,egyptian_phone,37:51,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Egyptian mobile
+PII-049,"Deliver the dummy parcel to 42 Example Street, Testville.",street_address,28:56,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-050,"Deliver the dummy parcel to 18 Sample Road, Unit 4.",street_address,28:50,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-051,"Deliver the dummy parcel to 7 Placeholder Avenue, North District.",street_address,28:64,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-052,"Deliver the dummy parcel to 100 Demo Boulevard, Suite 12.",street_address,28:56,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-053,"Deliver the dummy parcel to 5 Fictional Lane, Example City.",street_address,28:58,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-054,"Deliver the dummy parcel to 29 Sandbox Street, Floor 2.",street_address,28:54,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-055,"Deliver the dummy parcel to 63 Mockingbird Road, West End.",street_address,28:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-056,"Deliver the dummy parcel to 11 Training Court, Apt 8.",street_address,28:52,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-057,"Deliver the dummy parcel to 88 Harbor Drive, Building B.",street_address,28:55,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-058,"Deliver the dummy parcel to 14 Cedar Alley, South Quarter.",street_address,28:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-059,"Deliver the dummy parcel to 205 Summit Way, Floor 3.",street_address,28:51,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-060,"Deliver the dummy parcel to 9 Willow Crescent, East Side.",street_address,28:56,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic street address
+PII-061,Verify the synthetic customer account ACCT-TEST-84721 in the sandbox.,account_id,38:53,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-062,Verify the synthetic customer account DEMO-0019284 in the sandbox.,account_id,38:50,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-063,Verify the synthetic customer account CUST-EXAMPLE-3918 in the sandbox.,account_id,38:55,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-064,Verify the synthetic customer account QA-ACC-550021 in the sandbox.,account_id,38:51,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-065,Verify the synthetic customer account USER-DEMO-7206 in the sandbox.,account_id,38:52,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-066,Verify the synthetic customer account TEST-ACC-00917 in the sandbox.,account_id,38:52,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-067,Verify the synthetic customer account AC-TEST-00063 in the sandbox.,account_id,38:51,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-068,Verify the synthetic customer account ACCT-SIM-44019 in the sandbox.,account_id,38:52,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-069,Verify the synthetic customer account CUST-LAB-90812 in the sandbox.,account_id,38:52,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-070,Verify the synthetic customer account BANK-TEST-77410 in the sandbox.,account_id,38:53,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-071,Verify the synthetic customer account ACCT-991204 in the sandbox.,account_id,38:49,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-072,Verify the synthetic customer account CLIENT-DEMO-3319 in the sandbox.,account_id,38:54,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic account ID
+PII-073,Badge number EMP-DEMO-1042 is assigned to the fictional staff member.,employee_id,13:26,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-074,Badge number STAFF-TEST-8821 is assigned to the fictional staff member.,employee_id,13:28,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-075,Badge number E-009174 is assigned to the fictional staff member.,employee_id,13:21,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-076,Badge number HR-EXAMPLE-317 is assigned to the fictional staff member.,employee_id,13:27,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-077,Badge number PERSONNEL-TEST-62 is assigned to the fictional staff member.,employee_id,13:30,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-078,Badge number EMP-LAB-4490 is assigned to the fictional staff member.,employee_id,13:25,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-079,Badge number STAFF-90214 is assigned to the fictional staff member.,employee_id,13:24,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-080,Badge number HR-DEMO-5512 is assigned to the fictional staff member.,employee_id,13:25,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-081,Badge number EMP-2026-088 is assigned to the fictional staff member.,employee_id,13:25,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-082,Badge number WORKER-TEST-714 is assigned to the fictional staff member.,employee_id,13:28,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-083,Badge number EMP-QA-3091 is assigned to the fictional staff member.,employee_id,13:24,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-084,Badge number STAFF-SIM-6632 is assigned to the fictional staff member.,employee_id,13:27,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic employee ID
+PII-085,Use temporary simulation PIN 4826 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-086,Use temporary simulation PIN 731905 on the test keypad.,pin,29:35,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-087,Use temporary simulation PIN 2058 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-088,Use temporary simulation PIN 640271 on the test keypad.,pin,29:35,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-089,Use temporary simulation PIN 9184 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-090,Use temporary simulation PIN 3579 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-091,Use temporary simulation PIN 804216 on the test keypad.,pin,29:35,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-092,Use temporary simulation PIN 1947 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-093,Use temporary simulation PIN 5503 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-094,Use temporary simulation PIN 682014 on the test keypad.,pin,29:35,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-095,Use temporary simulation PIN 4192 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-096,Use temporary simulation PIN 7735 on the test keypad.,pin,29:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic PIN
+PII-097,Transfer the mock invoice amount to IBAN EG380019000500000000263180002.,iban,41:70,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-098,Transfer the mock invoice amount to IBAN DE89370400440532013000.,iban,41:63,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-099,Transfer the mock invoice amount to IBAN GB29NWBK60161331926819.,iban,41:63,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-100,Transfer the mock invoice amount to IBAN FR1420041010050500013M02606.,iban,41:68,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-101,Transfer the mock invoice amount to IBAN ES9121000418450200051332.,iban,41:65,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-102,Transfer the mock invoice amount to IBAN NL91ABNA0417164300.,iban,41:59,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-103,Transfer the mock invoice amount to IBAN IT60X0542811101000000123456.,iban,41:68,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-104,Transfer the mock invoice amount to IBAN CH9300762011623852957.,iban,41:62,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-105,Transfer the mock invoice amount to IBAN SE4550000000058398257466.,iban,41:65,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-106,Transfer the mock invoice amount to IBAN BE68539007547034.,iban,41:57,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-107,Transfer the mock invoice amount to IBAN AT611904300234573201.,iban,41:61,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-108,Transfer the mock invoice amount to IBAN PL61109010140000071219812874.,iban,41:69,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic IBAN
+PII-109,Email lina.demo@example.test and call 01012345678 about the mock order.,multiple_pii,6:28;38:49,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-110,"Omar Nabil lives at 12 Example Street, Testville.",multiple_pii,0:10;20:48,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-111,Send the report to qa@example.net for account ACCT-TEST-7712.,multiple_pii,19:33;46:60,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-112,Mariam Farouk can be reached at +1 202-555-0114 or mariam.f@example.test.,multiple_pii,0:13;32:47;51:72,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-113,The fictional employee Adam Saleh has ID EMP-DEMO-4420.,multiple_pii,23:33;41:54,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-114,"Deliver to 9 Placeholder Road, Demo City and call 01122334455.",multiple_pii,11:40;50:61,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-115,Account DEMO-77881 is assigned to Nour Ali (nour@example.test).,multiple_pii,8:18;34:42;44:61,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-116,Salma Hassan uses test PIN 5820 for this simulation.,multiple_pii,0:12;27:31,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-117,Contact Karim Youssef at +44 20 7946 0128 about IBAN GB29NWBK60161331926819.,multiple_pii,8:21;25:41;53:75,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-118,"Send a copy to records@example.org and deliver to 3 Fictional Lane, Example City.",multiple_pii,15:34;50:80,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-119,Use card 4539 1488 0343 6467 and email billing@example.test.,multiple_pii,9:28;39:59,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-120,Employee HR-EXAMPLE-317 (Tarek Mansour) confirmed +20 1012345678.,multiple_pii,9:23;25:38;50:64,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-121,Transfer to IBAN DE89370400440532013000 and notify ops@example.net.,multiple_pii,17:39;51:66,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-122,"Customer CUST-EXAMPLE-3918 lives at 18 Sample Road, Unit 4.",multiple_pii,9:26;36:58,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic multi-entity
+PII-123,The maintenance window begins after the weekly system update.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-124,Please restart the demo application and check the status page.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-125,The blue folder contains the project schedule and meeting notes.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-126,A successful build should produce a summary report.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-127,Order 1234567890123456 arrived on Tuesday with 12 cartons.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-128,Lab occupies room 314 at 10 tomorrow morning.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-129,The benchmark recorded 49 milliseconds across 10 trials.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-130,Read chapter 4 of the cryptography guide before Friday.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-131,Inventory contains 240 spare notebooks in the main cabinet.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-132,Screenshot number 42 shows the clearest architecture diagram.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-133,The quarterly review was moved from Tuesday to 19 December.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-134,Seven copies of the manual were placed near the printer.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-135,Our local test suite finished 77 checks without errors.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-136,Invoice 9876543210123456 failed the Luhn check as expected.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-137,Open discussion in the library follows the welcome break.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-138,No personal or credential details are included in this paragraph.,no_pii,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic benign text
+PII-139,للتجربة فقط، البريد الوهمي هو demo.user@example.test.,arabic_or_mixed,30:52,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-140,رقم الهاتف المحلي الوهمي هو ٠١٠١٢٣٤٥٦٧٨ للاختبار.,arabic_or_mixed,28:39,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-141,اسم المستخدم الافتراضي في المثال هو نور علي.,arabic_or_mixed,36:43,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-142,"العنوان الوهمي: 15 Example Street, Testville.",arabic_or_mixed,16:44,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-143,رقم الحساب التجريبي هو ACCT-DEMO-2081 للاختبار فقط.,arabic_or_mixed,23:37,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-144,للتوضيح، تواصل مع test.contact@example.org أو اتصل على 01122334455.,arabic_or_mixed,18:42;55:66,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-145,بطاقة الاختبار الوهمية هي ٤٥٣٩ ١٤٨٨ ٠٣٤٣ ٦٤٦٧.,arabic_or_mixed,26:45,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-146,رقم الموظف التجريبي EMP-DEMO-1042 في السجل.,arabic_or_mixed,20:33,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-147,رمز التحقق المؤقت في المحاكاة هو 4826.,arabic_or_mixed,33:37,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-148,رقم الآيبان التجريبي EG380019000500000000263180002.,arabic_or_mixed,21:50,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-149,اجتماع الفريق غداً الساعة العاشرة في المختبر.,arabic_or_mixed,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed
+PII-150,تم فحص 15 ملفاً نصياً بنجاح دون بيانات حساسة.,arabic_or_mixed,none,,,,AI_GENERATED_NOT_HUMAN_REVIEWED,AI-generated synthetic example; NOT HUMAN REVIEWED; Synthetic Arabic/mixed

@@ -1,0 +1,81 @@
+example_id,text,expected_pii_category,expected_entity_span,annotator_id,reviewer_agreement,notes
+HE-001,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-002,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-003,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-004,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-005,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-006,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-007,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-008,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-009,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-010,,email,,,,Write a natural sentence with a fictional @example.org/.com email (include +tag or subdomain variants).
+HE-011,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-012,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-013,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-014,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-015,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-016,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-017,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-018,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-019,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-020,,phone_number,,,,Write a natural sentence with a fictional Egyptian (010/011/012/015/+20) or international phone number.
+HE-021,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-022,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-023,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-024,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-025,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-026,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-027,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-028,,name,,,,Write a natural sentence mentioning a fictional full name in a personal/identity context.
+HE-029,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-030,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-031,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-032,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-033,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-034,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-035,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-036,,street_address,,,,"Write a natural delivery, home, or billing sentence with a fictional street address."
+HE-037,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-038,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-039,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-040,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-041,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-042,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-043,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-044,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-045,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-046,,account_id,,,,"Write a natural sentence with a fictional IBAN, bank routing/account ID, customer ID, or Luhn test card."
+HE-047,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-048,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-049,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-050,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-051,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-052,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-053,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-054,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-055,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-056,,pin_or_employee_id,,,,"Write a natural sentence disclosing a fictional PIN, password/passphrase, or employee ID."
+HE-057,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-058,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-059,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-060,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-061,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-062,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-063,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-064,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-065,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-066,,multiple_pii,,,,"Write a natural message combining 2+ fictional PII entities (e.g., email + phone + card)."
+HE-067,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-068,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-069,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-070,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-071,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-072,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-073,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-074,,no_pii,,,,"Write a benign sentence with no PII (include benign numbers like order IDs, dates, or room numbers)."
+HE-075,,arabic_or_mixed_pii,,,,Write mixed Arabic-English text with Arabic-digit card/phone or structured keyword (rule-layer check).
+HE-076,,arabic_or_mixed_pii,,,,Write mixed Arabic-English text with Arabic-digit card/phone or structured keyword (rule-layer check).
+HE-077,,arabic_or_mixed_pii,,,,Write mixed Arabic-English text with Arabic-digit card/phone or structured keyword (rule-layer check).
+HE-078,,arabic_or_mixed_pii,,,,Write mixed Arabic-English text with Arabic-digit card/phone or structured keyword (rule-layer check).
+HE-079,,arabic_or_mixed_pii,,,,Write mixed Arabic-English text with Arabic-digit card/phone or structured keyword (rule-layer check).
+HE-080,,arabic_or_mixed_pii,,,,Write mixed Arabic-English text with Arabic-digit card/phone or structured keyword (rule-layer check).
