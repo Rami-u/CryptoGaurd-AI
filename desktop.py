@@ -72,7 +72,7 @@ def main() -> int:
     try:
         window = webview.create_window(
             _TITLE, url=_DEV_URL if args.dev else None, html=html, js_api=bridge,
-            width=1280, height=820, min_size=(1000, 700), text_select=True, background_color="#151b25",
+            width=1280, height=820, min_size=(1000, 700), text_select=True, background_color="#101617",
         )
         webview.start(gui="edgechromium" if sys.platform == "win32" else None, private_mode=True)
     except Exception:

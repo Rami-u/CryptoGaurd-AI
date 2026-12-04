@@ -5,6 +5,7 @@ import base64
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from threading import Event, Thread
 
 import pytest
 
@@ -143,3 +144,27 @@ def test_T29_desktop_reads_recorded_measurements(bridge):
     assert result["status"] == "ok"
     assert all(isinstance(row["median_ms"], float) for row in result["data"] if row["status"] == "measured")
     assert any(row["median_ms"] is None for row in result["data"] if row["status"] == "not possible")
+
+
+def test_open_dialog_does_not_block_other_bridge_requests():
+    opened = Event()
+    release_dialog = Event()
+
+    def slow_open(_filters):
+        opened.set()
+        assert release_dialog.wait(timeout=5)
+        return None
+
+    bridge = DesktopBridge(slow_open, lambda _name, _filters: None)
+    reply: list[dict] = []
+    worker = Thread(target=lambda: reply.append(bridge.request("chooseFile", {"scope": "aes", "encrypted": False})))
+    worker.start()
+    try:
+        assert opened.wait(timeout=5)
+        concurrent = bridge.request("traceClassical", {"text": "HELLO", "algorithm": "Caesar", "key": "3", "decrypt": False})
+        assert concurrent["status"] == "ok"
+        assert concurrent["data"]["output"] == "KHOOR"
+    finally:
+        release_dialog.set()
+        worker.join(timeout=5)
+    assert reply == [{"status": "ok", "message": "File selection canceled.", "data": None}]

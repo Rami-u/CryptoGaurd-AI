@@ -101,12 +101,13 @@ export function Classical({ ready, limits, report, active }: PageProps & { activ
   const [trace, setTrace] = useState<ClassicalTrace | null>(null)
   const [candidates, setCandidates] = useState<Candidate[] | null>(null)
   const [candidateIndex, setCandidateIndex] = useState(0)
+  const skipPreview = useRef(false)
   const task = useTask(report)
   const decrypt = direction === 'decrypt'
   const fromCaesar = algorithm === 'Caesar'
 
   useEffect(() => {
-    if (!ready || !active || !text || !key || text.length > livePreviewLimit || candidates) return
+    if (!ready || !active || !text || !key || text.length > livePreviewLimit || candidates || skipPreview.current) return
     let current = true
     const timer = window.setTimeout(() => {
       void request('traceClassical', { text, key, algorithm, decrypt }).then((result) => {
@@ -117,12 +118,14 @@ export function Classical({ ready, limits, report, active }: PageProps & { activ
   }, [active, algorithm, candidates, decrypt, key, ready, text])
 
   function changed() {
+    skipPreview.current = false
     task.invalidate()
     setTrace(null)
     setCandidates(null)
   }
 
   function transform() {
+    skipPreview.current = true
     setCandidates(null)
     setTrace(null)
     void task.run(() => request('traceClassical', { text, key, algorithm, decrypt }), 'Transforming text…', (result) => setTrace(result.data))

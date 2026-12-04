@@ -23,6 +23,7 @@ analysis = Analysis(
         "sklearn.pipeline",
         "sklearn.preprocessing._data",
         "sklearn.preprocessing._function_transformer",
+        "sklearn.tree._classes",
         "sklearn.tree._tree",
     ],
     excludes=["tkinter", "customtkinter", "matplotlib", "IPython", "pytest"],

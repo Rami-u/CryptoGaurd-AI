@@ -24,6 +24,8 @@ node_modules/
 # Local workflow and course files
 data/raw/
 data/processed/
+data/archive.zip
+data/password_strength_classifier.csv
 AGENTS.md
 PROMPTS.md
 PROJECT_MEMORY.md

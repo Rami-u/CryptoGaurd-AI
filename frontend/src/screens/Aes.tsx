@@ -35,12 +35,13 @@ export function Aes({ ready, limits, report, transfer, consumeTransfer }: PagePr
     changeDirection('encrypt')
     setRisk(transfer.risk)
     setIntent(transfer.intent)
+    setAssessment(null)
     setOverride(false)
     consumeTransfer()
   }, [transfer, consumeTransfer])
 
   useEffect(() => {
-    if (!ready || !password) return
+    if (!ready || !password || decrypt) return
     let current = true
     const timer = window.setTimeout(() => {
       void request('password', { password, high_risk: risk === 'high' }).then((result) => {
@@ -48,7 +49,7 @@ export function Aes({ ready, limits, report, transfer, consumeTransfer }: PagePr
       })
     }, passwordWait)
     return () => { current = false; window.clearTimeout(timer) }
-  }, [password, ready, risk])
+  }, [decrypt, password, ready, risk])
 
   function changePassword(value: string) {
     clearOutput()
@@ -98,19 +99,20 @@ export function Aes({ ready, limits, report, transfer, consumeTransfer }: PagePr
             </Button>
           </div>
           {!decrypt && <>
-            <SecretInput label="Confirm password to encrypt" value={confirm} change={setConfirm} type={inputType} disabled={task.busy} />
+            <SecretInput label="Confirm password to encrypt" value={confirm}
+              change={(value) => { clearOutput(); setConfirm(value) }} type={inputType} disabled={task.busy} />
             {confirm && !matches && <p className="warning-copy">Passwords must match.</p>}
+            <div className="strength" data-strength={strength ?? 'none'} aria-live="polite">
+              <div className="toolbar"><span>Password strength</span>
+                <strong>{strength ?? (password && ready ? assessment ? 'Unavailable' : 'Checking…' : '—')}</strong></div>
+              <div className="strength-bars">{[1, 2, 3].map((section) => <motion.span key={section}
+                animate={{ opacity: strength && section <= strengthBars[strength] ? 1 : 0.25 }} />)}</div>
+              {assessment?.status !== 'ok' && assessment && <p className="warning-copy">{assessment.message}</p>}
+              {assessment?.status === 'ok' && assessment.data?.hints.length ? <p className="muted">{assessment.data.hints.join(' ')}</p> : null}
+            </div>
+            {strength === 'weak' && <label className="checkbox"><input type="checkbox" checked={override}
+              onChange={(event) => setOverride(event.target.checked)} disabled={task.busy} /> Use this password anyway</label>}
           </>}
-          <div className="strength" data-strength={strength ?? 'none'} aria-live="polite">
-            <div className="toolbar"><span>Password strength</span>
-              <strong>{strength ?? (password && ready ? assessment ? 'Unavailable' : 'Checking…' : '—')}</strong></div>
-            <div className="strength-bars">{[1, 2, 3].map((section) => <motion.span key={section}
-              animate={{ opacity: strength && section <= strengthBars[strength] ? 1 : 0.25 }} />)}</div>
-            {assessment?.status !== 'ok' && assessment && <p className="warning-copy">{assessment.message}</p>}
-            {assessment?.status === 'ok' && assessment.data?.hints.length ? <p className="muted">{assessment.data.hints.join(' ')}</p> : null}
-          </div>
-          {!decrypt && strength === 'weak' && <label className="checkbox"><input type="checkbox" checked={override}
-            onChange={(event) => setOverride(event.target.checked)} disabled={task.busy} /> Use this password anyway</label>}
         </div>
         <div className="action-row form-actions">
           <Button variant="primary" disabled={!ready || task.busy || (!decrypt && !canEncrypt)} onClick={run}>

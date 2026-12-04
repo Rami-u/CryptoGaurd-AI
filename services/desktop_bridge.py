@@ -76,10 +76,15 @@ class DesktopBridge:
             "benchmarks": controller.read_benchmarks,
         }
 
+        self._dialog_actions = frozenset({"chooseFile", "loadText", "saveText", "saveFile"})
+
     def request(self, action: str, fields: dict[str, Any]) -> dict[str, Any]:
         try:
             if not isinstance(action, str) or action not in self._actions or not isinstance(fields, dict):
                 result = controller.Result("error", "Choose a valid desktop action.")
+            elif action in self._dialog_actions:
+                # Native dialogs block on user input, so lock only around bridge state access.
+                result = self._actions[action](**fields)
             else:
                 # Serializing operations bounds file buffers and makes selections safe to replace.
                 with self._lock:
@@ -152,7 +157,8 @@ class DesktopBridge:
         if path is None:
             return controller.Result("ok", "File selection canceled.")
         token = token_urlsafe()
-        self._input_files[scope] = token, path
+        with self._lock:
+            self._input_files[scope] = token, path
         return controller.Result("ok", "Input file selected.", {"token": token, "name": Path(path).name})
 
     def _load_text(self, kind: str) -> controller.Result:
@@ -195,7 +201,8 @@ class DesktopBridge:
         })
 
     def _save_file(self, token: str) -> controller.Result:
-        output = next((item for item in self._binary_outputs.values() if item.token == token), None)
+        with self._lock:
+            output = next((item for item in self._binary_outputs.values() if item.token == token), None)
         if output is None:
             return controller.Result("error", "Run the file operation again before saving.")
         filters = _ENCRYPTED_FILES if output.encrypted else _ALL_FILES
