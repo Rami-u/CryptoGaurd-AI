@@ -2,27 +2,30 @@
 Keep examples in memory and publish only the selected model and aggregate metrics.
 """
 import csv
+import time
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from string import ascii_letters, ascii_lowercase, digits
 from typing import Callable
 
+import joblib
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+import sklearn
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedGroupKFold
-from sklearn.pipeline import Pipeline, make_pipeline, make_union
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from ai.password_features import _LEET, characteristics, common_examples
+from ai.model_loader import MODEL_DIR
+from ai.password_features import _LEET, common_examples, extended_characteristics
 from ai.password_model import MODEL_NAME, weak_password_hint
 from training.model_artifacts import save_model
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
+PWLDS_PATH = DATA_DIR / "processed" / "pwlds_sample_100k.csv"
 METRICS_PATH = ROOT / "docs" / "metrics" / "password_metrics.md"
 LABELS = ("weak", "medium", "strong")
 _BASELINE_LABELS = ("weak", "weak", "medium", "strong", "strong")
@@ -150,10 +153,15 @@ def _dataset(baseline: Callable[[str], str]) -> tuple[list[PasswordRecord], str]
     return synthetic, "Synthetic examples labeled by zxcvbn."
 
 
-def _pipeline(classifier: LogisticRegression | RandomForestClassifier) -> Pipeline:
-    numeric = make_pipeline(FunctionTransformer(characteristics, validate=False), StandardScaler())
-    ngrams = TfidfVectorizer(analyzer="char", ngram_range=(1, 3), lowercase=False, max_features=NGRAM_LIMIT)
-    return make_pipeline(make_union(numeric, ngrams), classifier)
+def _pipeline() -> Pipeline:
+    # 16 structural features from ai.password_features + HistGradientBoosting (V2 winner).
+    return make_pipeline(
+        FunctionTransformer(extended_characteristics, validate=False),
+        StandardScaler(),
+        HistGradientBoostingClassifier(
+            max_iter=200, max_depth=8, min_samples_leaf=20, class_weight="balanced", random_state=SEED,
+        ),
+    )
 
 
 def _predictions(model: Pipeline, passwords: list[str]) -> list[str]:
@@ -195,7 +203,7 @@ def _split_records(
     return fit_records, val_records, test_records
 
 
-def _choose_model(
+def _train_final_model(
     records: list[PasswordRecord],
 ) -> tuple[Pipeline, list[PasswordRecord], list[PasswordRecord], dict[str, float]]:
     fit_records, val_records, test_records = _split_records(records)
@@ -207,24 +215,30 @@ def _choose_model(
     train = [r.password for r in train_records]
     train_labels = [r.label for r in train_records]
 
-    candidates = {
-        "Logistic Regression": _pipeline(LogisticRegression(max_iter=1000, class_weight="balanced", random_state=SEED)),
-        "Random Forest": _pipeline(
-            RandomForestClassifier(n_estimators=100, class_weight="balanced", random_state=SEED, n_jobs=-1),
-        ),
+    val_model = _pipeline()
+    val_model.fit(fit, fit_labels)
+    fit_f1 = f1_score(fit_labels, _predictions(val_model, fit), labels=LABELS, average="macro")
+    val_pred = _predictions(val_model, validation)
+    val_acc = accuracy_score(validation_labels, val_pred)
+    val_f1 = f1_score(validation_labels, val_pred, labels=LABELS, average="macro")
+
+    final_model = _pipeline()
+    final_model.fit(train, train_labels)
+    stats = {
+        "fit_f1": float(fit_f1),
+        "val_acc": float(val_acc),
+        "val_f1": float(val_f1),
+        "train_val_gap": float(fit_f1 - val_f1),
+        "fit_count": float(len(fit_records)),
+        "val_count": float(len(val_records)),
     }
-    scores = {}
-    for name, candidate in candidates.items():
-        candidate.fit(fit, fit_labels)
-        scores[name] = f1_score(validation_labels, _predictions(candidate, validation), labels=LABELS, average="macro")
-    winner = candidates[max(scores, key=scores.__getitem__)]
-    winner.fit(train, train_labels)
-    return winner, train_records, test_records, scores
+    return final_model, train_records, test_records, stats
 
 
 def _report(
     model: Pipeline, train_records: list[PasswordRecord], test_records: list[PasswordRecord],
-    review: dict[str, str], baseline: Callable[[str], str], source: str, scores: dict[str, float],
+    review: dict[str, str], baseline: Callable[[str], str], source: str, stats: dict[str, float],
+    artifact_bytes: int, median_ms: float,
 ) -> str:
     test = [record.password for record in test_records]
     labels = [record.label for record in test_records]
@@ -236,25 +250,28 @@ def _report(
         except ValueError:
             # zxcvbn limits the input length. Keep those examples in model evaluation.
             continue
-    lines = ["# Password strength evaluation", "", source, ""]
-    lines.extend(f"- {name} validation macro-F1 {score:.4f}" for name, score in scores.items())
-    lines.extend([
-        f"- Selected {max(scores, key=scores.__getitem__)}",
-        f"- Train/validation examples {len(train_records)}",
-        f"- Test accuracy ({len(test)} examples) {accuracy_score(labels, predicted):.4f}",
-        f"- Test macro-F1 {f1_score(labels, predicted, labels=LABELS, average='macro'):.4f}",
-        f"- Proposed hand-label accuracy ({len(review)} examples) "
-        f"{accuracy_score(list(review.values()), _predictions(model, list(review))):.4f}",
-    ])
+    rev_pred = _predictions(model, list(review))
+    rev_labels = list(review.values())
+    lines = [
+        "# Password strength evaluation", "",
+        source, "",
+        "- Model: `Struct (16 features) + HistGradientBoostingClassifier` (`max_iter=200, max_depth=8, min_samples_leaf=20, class_weight='balanced'`)",
+        f"- Runtime libraries: `scikit-learn {sklearn.__version__}`, `numpy {np.__version__}`, `joblib {joblib.__version__}`",
+        f"- Artifact size: `{artifact_bytes:,}` bytes (`{artifact_bytes / (1024 * 1024):.2f} MB`)",
+        f"- Single-password median latency (50 samples): `{median_ms:.2f} ms`",
+        f"- Validation split (`{int(stats['val_count']):,}` examples): accuracy `{stats['val_acc']:.4f}`, macro-F1 `{stats['val_f1']:.4f}` (fit macro-F1 `{stats['fit_f1']:.4f}`, train-val gap `{stats['train_val_gap']:+.4f}`)",
+        f"- Refit train+validation examples: `{len(train_records):,}`",
+        f"- Held-out test accuracy (`{len(test):,}` examples): `{accuracy_score(labels, predicted):.4f}`",
+        f"- Held-out test macro-F1: `{f1_score(labels, predicted, labels=LABELS, average='macro'):.4f}`",
+        f"- Proposed hand-label accuracy (`{len(review)}` unreviewed examples): `{accuracy_score(rev_labels, rev_pred):.4f}` (macro-F1 `{f1_score(rev_labels, rev_pred, labels=LABELS, average='macro'):.4f}`)",
+    ]
     orig_counts = Counter(r.original_level for r in train_records + test_records if r.original_level is not None)
     if orig_counts:
         summary = ", ".join(f"{lvl}: {orig_counts[lvl]}" for lvl in sorted(orig_counts))
         lines.append(f"- Original 5-class counts ({summary})")
     if baseline_matches:
-        lines.append(f"- zxcvbn agreement ({len(baseline_matches)} eligible test examples) "
-                     f"{sum(baseline_matches) / len(baseline_matches):.4f}")
-    else:
-        lines.append("- No held-out examples were eligible for the zxcvbn comparison.")
+        lines.append(f"- zxcvbn agreement ({len(baseline_matches):,} eligible test examples, heuristic only): "
+                     f"`{sum(baseline_matches) / len(baseline_matches):.4f}`")
     matrix = confusion_matrix(labels, predicted, labels=LABELS)
     lines.extend([
         "", "## Held-out per-class scores", "", "```text",
@@ -265,8 +282,8 @@ def _report(
     for label, row in zip(LABELS, matrix):
         lines.append(f"| {label} | " + " | ".join(str(value) for value in row) + " |")
     lines.extend([
-        "", "When the source is synthetic, zxcvbn provides the training labels. Agreement measures how closely the "
-        "classifier matches those labels. The proposed hand labels still require review.",
+        "", "PWLDS v1.2 (Infinitode Pty Ltd, 2024, CC BY 4.0) is synthetically generated and contains no real user passwords. "
+        "The proposed hand labels in `data/handlabeled_passwords.csv` still require student review.",
     ])
     return "\n".join(lines) + "\n"
 
@@ -278,23 +295,45 @@ def main() -> int:
         print("Password training requires zxcvbn from requirements.txt.")
         return 1
 
+    if not PWLDS_PATH.is_file():
+        print(
+            f"Prepared PWLDS dataset not found at {PWLDS_PATH.relative_to(ROOT).as_posix()}. "
+            "Run `python -m training.prepare_pwlds` first."
+        )
+        return 1
+
     def baseline(password: str) -> str:
         return _BASELINE_LABELS[zxcvbn(password)["score"]]
 
-    records, source = _dataset(baseline)
+    records = _read_records(PWLDS_PATH)
+    source = (
+        f"Prepared published dataset `{PWLDS_PATH.relative_to(ROOT).as_posix()}` "
+        "(PWLDS v1.2, Infinitode Pty Ltd, CC BY 4.0, synthetic passwords)."
+    )
     review = _read_examples(DATA_DIR / "handlabeled_passwords.csv")
     records = _exclude_review(records, review)
     try:
-        model, train_records, test_records, scores = _choose_model(records)
+        model, train_records, test_records, stats = _train_final_model(records)
     except ValueError:
         print("Training requires enough labeled examples of each password strength.")
         return 1
-    report = _report(model, train_records, test_records, review, baseline, source, scores)
     try:
         save_model(model, MODEL_NAME)
     except RuntimeError as error:
         print(error)
         return 1
+
+    artifact_bytes = (MODEL_DIR / MODEL_NAME).stat().st_size
+    sample_times = []
+    for record in test_records[:50]:
+        start = time.perf_counter()
+        _predictions(model, [record.password])
+        sample_times.append((time.perf_counter() - start) * 1000.0)
+    median_ms = sorted(sample_times)[len(sample_times) // 2]
+
+    report = _report(
+        model, train_records, test_records, review, baseline, source, stats, artifact_bytes, median_ms,
+    )
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.write_text(report, encoding="utf-8")
     print(report, end="")

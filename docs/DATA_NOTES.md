@@ -2,17 +2,15 @@
 
 ## Password strength
 
-There is no labeled CSV in `data/raw/` in this workspace. The training script defaults to a reproducible synthetic dataset. It generates strings from character sets, word combinations, keyboard walks, repeats, sequences and the offline examples in [`data/common_passwords.txt`](../data/common_passwords.txt).
+The production password classifier (`ai/models/password_model.joblib`) is trained on a prepared 100,000-row stratified sample of the published **PWLDS v1.2** synthetic dataset (`training/prepare_pwlds.py` → `data/processed/pwlds_sample_100k.csv`, git-ignored). It uses 16 structural features (`ai/password_features.py:extended_characteristics`) with `HistGradientBoostingClassifier`.
 
-The list contains alphabetized public examples written from memory. Case folding, leetspeak substitutions and removal of trailing digits and symbols let obvious variants match. A match adds a model feature and directly rates the password Weak. Training evaluation applies the same override as the app.
+The offline list in [`data/common_passwords.txt`](../data/common_passwords.txt) contains alphabetized public examples written from memory. Case folding, leetspeak substitutions and removal of trailing digits and symbols let obvious variants match. A match adds a model feature and directly rates the password Weak before invoking the model. Training evaluation applies the same override as the app.
 
-zxcvbn gives the synthetic training examples their labels. Scores 0–1 are Weak, 2 is Medium and 3–4 are Strong. zxcvbn agreement measures how well the classifier learned labels from that estimator. It is not independent evidence of password safety.
+`zxcvbn` agreement on the held-out PWLDS split is reported as a heuristic comparison only, not independent ground truth.
 
-The separate `data/handlabeled_passwords.csv` contains 30 invented examples with proposed labels. The student still needs to review these labels. The script excludes those examples from training and validation.
+The separate `data/handlabeled_passwords.csv` contains 30 invented examples with proposed labels. The student still needs to review these labels. Both preparation and training exclude those examples (including normalized variants) from training and validation.
 
-A compatible CSV in `data/raw/` can supply labeled data when available. The script records the local source path in its metrics. Only use public examples or synthetic data in this project.
-
-### Prepared external dataset (PWLDS)
+### Published training dataset (PWLDS v1.2 — promoted to production)
 
 - **Dataset Title:** Password Weakness and Level Dataset (PWLDS), v1.2
 - **Author / Publisher:** Infinitode Pty Ltd (2024)
@@ -32,17 +30,17 @@ A compatible CSV in `data/raw/` can supply labeled data when available. The scri
 
 ## Sensitive-data detector
 
-`python -m training.train_detector` generates the **synthetic** datasets with Faker in memory. The measured run used 2,400 training sentences across 24 template families and 600 held-out sentences across 12 different families. The classifier uses word unigrams and bigrams with TF-IDF and multinomial Logistic Regression.
+`python -m training.train_detector` trains the production detector (`ai/models/detector_model.joblib`) on a combined **synthetic** training pool: balanced English snippets from **Gretel synthetic PII finance** (`training/fetch_gretel_local.py` + `training/prepare_pii_dataset.py` → `data/processed/pii_gretel_splits.jsonl`, git-ignored) plus 2,400 local Faker sentences across 24 template families (`TRAIN_FAMILIES`). The classifier combines word `(1,2)` TF-IDF, character `char_wb (3,5)` TF-IDF, and 9 contextual features (`ai/detector_features.py:contextual_features`) with `SGDClassifier(loss="log_loss", class_weight="balanced")`.
 
 Codex drafted the 60 separately styled evaluation sentences in [`data/handwritten_detector_test.csv`](../data/handwritten_detector_test.csv). The student should review the sentences and their labels by hand. They include benign numbers and 17 High examples with no structured rule match.
 
-The ablation compares rules alone, the classifier's top prediction and their confidence-gated combination. The drafted-set macro-F1 was 0.4707 for rules, 0.7835 for ML and 0.7519 for fusion. Fusion preserves rule priorities. Its confidence gate left some context disclosures at lower risk. [Full detector evaluation](metrics/detector_metrics.md)
+The ablation compares rules alone, the classifier's top prediction and their confidence-gated combination (threshold `0.60`). Fusion preserves rule priorities. See [Full detector evaluation](metrics/detector_metrics.md).
 
-### Experimental public benchmark (Gretel synthetic PII)
+### Published training dataset (Gretel synthetic PII — promoted to production)
 
 - **Dataset:** `gretelai/synthetic_pii_finance_multilingual` (English subset, synthetic financial documents, zero real personal data)
 - **Source:** https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual
 - **License:** Apache License 2.0 (`apache-2.0`)
-- **Local storage (git-ignored):** `data/raw/gretel_pii/` (`1,200` train docs, `300` test docs) and `data/processed/pii_gretel_splits.jsonl` (`17,261` deduplicated prose snippets after removing `1,438` duplicates/near-duplicates: `11,011` train, `2,820` val, `3,430` test, split by `doc_id`, `seed=17`).
+- **Local storage (git-ignored):** `data/raw/gretel_pii/` (`1,200` train docs, `300` test docs sampled with `seed=17`) and `data/processed/pii_gretel_splits.jsonl` (deduplicated prose snippets split by `doc_id`, `seed=17`: `11,355` train, `2,957` val, `3,522` test after removing `1,411` duplicates/near-duplicates).
 - **Span-to-risk mapping:** Financial/credential spans (`credit_card_number`, `credit_card_security_code`, `account_pin`, `api_key`, `password`, `ssn`, `passport_number`, `driver_license_number`, `iban`, `bban`, `bank_routing_number`, `swift_bic_code`) → `high`; personal contact/identity spans (`email`, `phone_number`, `street_address`, `date_of_birth`, `name`, `first_name`, `last_name`, `customer_id`, `employee_id`, `user_name`, `ipv4`, `ipv6`, `local_latlng`) → `medium`; non-PII (`no_pii`, `company`, `date`, `time`, `date_time`) → `low`.
-- **Experimental vs. production:** Experimental model (`data/processed/experiments/detector_model_exp.joblib`) is saved separately and documented in [pii_metrics.md](metrics/pii_metrics.md). Production `ai/models/detector_model.joblib` and [detector_metrics.md](metrics/detector_metrics.md) remain unchanged.
+- **Production status:** Promoted into `ai/models/detector_model.joblib` with verified SHA-256 in `ai/models/MANIFEST.json` and training library versions in `ai/models/TRAINING_INFO.json`; full measurements are recorded in [detector_metrics.md](metrics/detector_metrics.md).

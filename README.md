@@ -69,14 +69,17 @@ py -3.13 -m venv .venv
 
 On macOS or Linux, create the environment with `python3 -m venv .venv`, and use `.venv/bin/python` for the remaining commands. If you already have a suitable active environment, use `python`.
 
-To retrain the production baseline models offline:
+To prepare the published datasets and retrain the production models:
 
 ```powershell
+.\.venv\Scripts\python.exe -m training.prepare_pwlds
 .\.venv\Scripts\python.exe -m training.train_password
+.\.venv\Scripts\python.exe -m training.fetch_gretel_local
+.\.venv\Scripts\python.exe -m training.prepare_pii_dataset
 .\.venv\Scripts\python.exe -m training.train_detector
 ```
 
-If a verified model in `ai/models/` is unavailable or fails its `MANIFEST.json` SHA-256 check, the app reports which AI feature is disabled and keeps rule-based scanning and all cryptography modules available.
+If a verified model in `ai/models/` is unavailable, fails its `MANIFEST.json` SHA-256 check, or was trained with an incompatible `scikit-learn` minor version (`TRAINING_INFO.json`), the app reports which AI feature is disabled and keeps rule-based scanning and all cryptography modules available.
 
 ### CustomTkinter screens and navigation
 
@@ -91,11 +94,16 @@ The CustomTkinter interface uses a persistent sidebar with eight views and a Dar
 - **Signatures** signs and verifies text or files using RSA-PSS (opening `Hash / Sign` in signature mode).
 - **Classical** demonstrates Caesar and Vigenère ciphers and ranks Caesar shifts (educational only, not secure).
 
-## Production vs. Experimental AI Models
+## Production AI Models & Third-Party Data
 
-- **Production models (`ai/models/`):** `password_model.joblib` and `detector_model.joblib` are SHA-256 verified against `ai/models/MANIFEST.json`. Smart Scan applies the classifier at confidence `0.60` or higher and preserves the rule layer's minimum risk level.
-- **Experimental models (`data/processed/experiments/`, git-ignored):** Experimental PWLDS password and Gretel PII models (`training/prepare_pii_dataset.py`, `training/train_detector_exp.py`) are kept separate from production and are **not** deployed.
-- **Evaluation status:** Human evaluation of `data/handlabeled_passwords.csv` (30 rows) and `data/templates/pii_human_evaluation_template.csv` (80 rows) has **not** yet been completed; see [DATA_NOTES.md](docs/DATA_NOTES.md), [password_metrics.md](docs/metrics/password_metrics.md), [detector_metrics.md](docs/metrics/detector_metrics.md), and [pii_metrics.md](docs/metrics/pii_metrics.md).
+- **Production models (`ai/models/`):**
+  - `password_model.joblib`: `Struct (16 features) + HistGradientBoostingClassifier` trained on a deduplicated 100,000-row stratified sample of **PWLDS v1.2** (synthetic passwords).
+  - `detector_model.joblib`: `Word/Char TF-IDF + 9 contextual features + SGDClassifier (log_loss)` trained on the English subset of **Gretel synthetic PII finance** combined with local Faker synthetic template families.
+  - Both artifacts are SHA-256 verified against `ai/models/MANIFEST.json` and checked against `ai/models/TRAINING_INFO.json` before `joblib.load`. Smart Scan applies the classifier at confidence `0.60` or higher and preserves the rule layer's minimum risk level.
+- **Third-party training datasets (synthetic, not bundled in Git):**
+  - **Password Weakness and Level Dataset (PWLDS) v1.2** — Author: Infinitode Pty Ltd (2024), Source: https://github.com/Infinitode/PWLDS, License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used under CC BY 4.0 by sampling and mapping original classes `0–1 → weak`, `2 → medium`, `3–4 → strong`.
+  - **Synthetic PII Finance Multilingual (`gretelai/synthetic_pii_finance_multilingual`)** — Author: Gretel AI, Source: https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual, License: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). English subset snippets extracted and mapped to `low / medium / high` risk levels.
+- **Evaluation status:** Human evaluation of `data/handlabeled_passwords.csv` (30 rows) and `data/templates/pii_human_evaluation_template.csv` (80 rows) has **not** yet been completed; see [DATA_NOTES.md](docs/DATA_NOTES.md), [password_metrics.md](docs/metrics/password_metrics.md), and [detector_metrics.md](docs/metrics/detector_metrics.md).
 
 ## Supported Scope & Limitations
 

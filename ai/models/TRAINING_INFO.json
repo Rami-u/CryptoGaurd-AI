@@ -1,0 +1,12 @@
+{
+  "detector_model.joblib": {
+    "joblib": "1.5.2",
+    "numpy": "2.3.5",
+    "scikit_learn": "1.7.2"
+  },
+  "password_model.joblib": {
+    "joblib": "1.5.2",
+    "numpy": "2.3.5",
+    "scikit_learn": "1.7.2"
+  }
+}

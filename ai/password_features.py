@@ -11,6 +11,7 @@ _COMMON_PATH = Path(__file__).resolve().parents[1] / "data" / "common_passwords.
 _LEET = str.maketrans("@013$57", "aolesst")
 _SEQUENCES = ("abcdefghijklmnopqrstuvwxyz", "0123456789", "qwertyuiop", "asdfghjkl", "zxcvbnm")
 _REPEAT = re.compile(r"(.{1,4})\1{2}")
+_TOKENS = re.compile(r"[A-Za-z]+|\d+")
 
 
 @lru_cache(maxsize=1)
@@ -74,3 +75,43 @@ def characteristics(passwords: list[str]) -> list[list[float]]:
             int(_has_sequence(password)),
         ])
     return features
+
+
+def _char_class(ch: str) -> int:
+    if ch.islower():
+        return 0
+    if ch.isupper():
+        return 1
+    if ch.isdigit():
+        return 2
+    return 3
+
+
+def extended_characteristics(passwords: list[str]) -> list[list[float]]:
+    """Return 16 structural password features without storing input."""
+    base = characteristics(passwords)
+    out = []
+    for pw, row in zip(passwords, base):
+        n = max(len(pw), 1)
+        classes = [_char_class(c) for c in pw]
+        transitions = sum(1 for a, b in zip(classes, classes[1:]) if a != b)
+        max_run = 0
+        cur_run = 0
+        prev = -1
+        for cl in classes:
+            cur_run = cur_run + 1 if cl == prev else 1
+            prev = cl
+            if cur_run > max_run:
+                max_run = cur_run
+        tokens = len(_TOKENS.findall(pw))
+        alpha = row[1] + row[2]
+        out.append([
+            *row,
+            float(tokens),
+            float(transitions),
+            float(max_run),
+            alpha / n,
+            row[3] / n,
+            row[4] / n,
+        ])
+    return out

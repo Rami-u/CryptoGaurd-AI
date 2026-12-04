@@ -13,11 +13,32 @@ from crypto.hashing import MAX_FILE_BYTES, verify_sha256
 
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 MANIFEST_NAME = "MANIFEST.json"
+TRAINING_INFO_NAME = "TRAINING_INFO.json"
 _LOAD_LOCK = Lock()
 
 
 class ModelUnavailableError(CryptoError):
     """A verified model could not be loaded."""
+
+
+def _minor_version(version: str) -> tuple[str, str] | None:
+    parts = version.split(".")
+    return (parts[0], parts[1]) if len(parts) >= 2 else None
+
+
+def _sklearn_compatible(filename: str) -> bool:
+    info_path = MODEL_DIR / TRAINING_INFO_NAME
+    if not info_path.is_file():
+        return True
+    info = json.loads(info_path.read_text(encoding="utf-8"))
+    recorded = info.get(filename, {}).get("scikit_learn")
+    if not isinstance(recorded, str):
+        return True
+    import sklearn
+
+    expected = _minor_version(recorded)
+    installed = _minor_version(sklearn.__version__)
+    return expected is not None and expected == installed
 
 
 @lru_cache(maxsize=None)
@@ -27,6 +48,8 @@ def _verified_model(filename: str) -> Any | None:
         with (MODEL_DIR / filename).open("rb") as file:
             content = file.read(MAX_FILE_BYTES + 1)
         if len(content) > MAX_FILE_BYTES or not verify_sha256(content, manifest[filename]):
+            return None
+        if not _sklearn_compatible(filename):
             return None
         # Deserialize the same bytes that passed verification.
         import joblib

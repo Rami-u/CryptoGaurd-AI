@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from sklearn.dummy import DummyClassifier
 
-from ai.model_loader import MANIFEST_NAME
+from ai.model_loader import MANIFEST_NAME, TRAINING_INFO_NAME
 from crypto.hashing import sha256_file
 from training import model_artifacts
 
@@ -20,8 +20,10 @@ class ModelArtifactTests(TestCase):
         directory.mkdir()
         self.addCleanup(directory.rmdir)
         manifest = directory / MANIFEST_NAME
+        training_info = directory / TRAINING_INFO_NAME
         artifact = directory / "test.joblib"
         self.addCleanup(manifest.unlink, missing_ok=True)
+        self.addCleanup(training_info.unlink, missing_ok=True)
         self.addCleanup(artifact.unlink, missing_ok=True)
         existing = {"password_model.joblib": "0" * 64}
         manifest.write_text(json.dumps(existing), encoding="utf-8")
@@ -30,3 +32,5 @@ class ModelArtifactTests(TestCase):
             model_artifacts.save_model(model, artifact.name)
         expected = {**existing, artifact.name: sha256_file(str(artifact))}
         self.assertEqual(json.loads(manifest.read_text(encoding="utf-8")), expected)
+        info = json.loads(training_info.read_text(encoding="utf-8"))
+        self.assertIn("scikit_learn", info[artifact.name])
